@@ -103,11 +103,19 @@
 //! [`bor`]). A transaction with the state-sync signature in any other layout
 //! drops every contract it writes or calls `balanceOf` of.
 //!
+//! Since v0.7.7, the B-20 asset precompile can vote by rederiving both keys
+//! from its namespace (see `b20`). Without any eligible direct vote, one
+//! isolated transfer may instead prove both sides with checkpoint appends
+//! or packed words and keyed reads (see `paired`).
+//!
 //! Inference never fails a block: any detected doubt drops that contract's
 //! inferred rows for the block. Holders without a write or such a read stay
 //! unknown. Per-block work is bounded by the block's calls, logs, writes and
 //! 64-byte preimages; longer recorded preimages are never decoded.
+mod b20;
 mod bor;
+mod packed;
+mod paired;
 
 use crate::{eth, hash, persist};
 use bor::Seq;
@@ -129,6 +137,9 @@ type Framed = BTreeMap<(Frame, Addr), BTreeMap<Word, (Net, Word)>>;
 /// The holders whose writes in a frame a contract's events account for.
 #[derive(Default)]
 struct Names {
+    /// A proxy transfer log disagrees with the implementation's msg.sender.
+    /// Only the paired fallback requires the exact transfer call shape.
+    unmatched_sender: bool,
     /// `(frame, holder)` pairs that a balance event names.
     named: BTreeSet<(Frame, Addr)>,
     /// Tether admin events: the signed amount they state for a holder in a
@@ -709,7 +720,7 @@ fn flows<'a>(block: &'a eth::Block, writes: &BTreeMap<Addr, Vec<Write>>, doubt: 
     let mut flows = Flows::new();
     let mut named = Named::new();
     for tx in block.transaction_traces.iter().filter(|tx| tx.status == SUCCEEDED) {
-        // Resolved only for a transaction with an `Issue` or `Redeem`.
+        // Resolve only for admin events and potential paired proxy transfers.
         let mut senders_of_tx = None;
         for call in tx.calls.iter().filter(|c| !c.state_reverted) {
             if call.suicide {
@@ -728,14 +739,14 @@ fn flows<'a>(block: &'a eth::Block, writes: &BTreeMap<Addr, Vec<Write>>, doubt: 
                 let Some(t0) = log.topics.first() else {
                     continue;
                 };
-                let sender = || Addr::try_from(*senders_of_tx.get_or_insert_with(|| senders(tx)).get(&call.index)?).ok();
+                let mut sender = || Addr::try_from(*senders_of_tx.get_or_insert_with(|| senders(tx)).get(&call.index)?).ok();
                 if log.topics.len() == 2 && log.data.is_empty() && (t0[..] == BLACKLISTED || t0[..] == UNBLACKLISTED) {
                     if let Some(holder) = topic_address(&log.topics[1]) {
                         named.entry(token).or_default().flags.insert((frame, holder));
                     }
                     continue;
                 }
-                if let Some((holder, amount, zero)) = admin(log, t0, sender) {
+                if let Some((holder, amount, zero)) = admin(log, t0, &mut sender) {
                     let entry = named.entry(token).or_default().admin.entry((frame, holder)).or_default();
                     entry.0.merge(&amount);
                     entry.1 |= zero;
@@ -755,6 +766,13 @@ fn flows<'a>(block: &'a eth::Block, writes: &BTreeMap<Addr, Vec<Write>>, doubt: 
                 };
                 named.entry(token).or_default().named.extend(holders.iter().map(|h| (frame, *h)));
                 if transfer && holders[0] != holders[1] {
+                    if call.call_type == DELEGATE
+                        && call.storage_changes.len() == 2
+                        && call.input.starts_with(&paired::TRANSFER_CALL)
+                        && sender() != Some(holders[0])
+                    {
+                        named.entry(token).or_default().unmatched_sender = true;
+                    }
                     let net = nets.entry(token).or_default();
                     if holders[0] != ZERO {
                         net.entry(holders[0]).or_default().sub(&value);
@@ -1380,13 +1398,15 @@ fn truncated<T>(block: &eth::Block, block_len: usize, tokens: &BTreeMap<Addr, T>
 /// keys after it, and its `balanceOf` is not the bias.
 const STRUCT_WORDS: u8 = 2;
 /// `key + i`, wrapping: the storage key of field `i` of a struct at `key`.
-fn after(key: &Word, i: u8) -> Word {
+fn after(key: &Word, mut i: u64) -> Word {
     let mut out = *key;
-    let mut carry = u16::from(i);
     for byte in out.iter_mut().rev() {
-        let sum = u16::from(*byte) + carry;
-        *byte = sum as u8;
-        carry = sum >> 8;
+        let (sum, carry) = byte.overflowing_add(i as u8);
+        *byte = sum;
+        i = (i >> 8) + u64::from(carry);
+        if i == 0 {
+            break;
+        }
     }
     out
 }
@@ -1535,7 +1555,7 @@ fn decide(
             // A word with a written word right after it is a struct field,
             // which may not be the balance (Curve's BoostV2 `Point`: bias,
             // slope, ts). Without such a read the contract is dropped.
-            if !vouched && (1..=STRUCT_WORDS).any(|i| by_key.contains_key(&after(&key, i))) {
+            if !vouched && (1..=STRUCT_WORDS).any(|i| by_key.contains_key(&after(&key, u64::from(i)))) {
                 return None;
             }
             // The contract's own word needs no explanation, except under a
@@ -1635,7 +1655,8 @@ pub(crate) fn rows(block: &eth::Block, resolved: &eth::Block, block_len: usize) 
     let framed = framed(&writes);
     let (mut flows, named) = flows(block, &writes, &mut doubt);
     backed(block, &framed, &mut flows);
-    let tallies = votes(&flows, &framed);
+    let mut tallies = votes(&flows, &framed);
+    b20::vote(block, &writes, &named, &mut tallies);
     let reads = reads(block, &tallies, sync.as_ref());
     doubt.extend(truncated(block, block_len, &tallies));
     // A `balanceOf` call in a transaction whose order is unknown.
@@ -1654,7 +1675,13 @@ pub(crate) fn rows(block: &eth::Block, resolved: &eth::Block, block_len: usize) 
     for (token, t) in tallies.iter().filter(|(token, _)| !doubt.contains(*token)) {
         let token_reads = reads.get(token).unwrap_or(&unread);
         let names = named.get(token).unwrap_or(&nobody);
-        if let Some(mut values) = decide(token, t, &writes[token], token_reads, &candidates[token], names, &framed) {
+        let balances = if t.values().any(|vote| !vote.nested && vote.exact > 0) {
+            decide(token, t, &writes[token], token_reads, &candidates[token], names, &framed)
+        } else {
+            paired::balances(block.number, token, t, &writes[token], token_reads, names, &flows)
+                .filter(|rows| rows.keys().all(|h| candidates[token].contains(h)))
+        };
+        if let Some(mut values) = balances {
             // A balance word at or above 2^128 holds another field next to the
             // balance (a packed timestamp, AaveTokenV3's delegation state,
             // FiatToken v2.2's blacklist flag in bit 255), so it is not that

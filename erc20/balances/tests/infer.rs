@@ -2088,14 +2088,16 @@ fn captured_v074_blocks_match_their_rows_and_the_rpc_era_values() {
 /// the full block's equal `balanceOf` at the block, and the case's token has
 /// rows v0.7.4 does not give. The v0.7.6 captures in `fixtures/v076/`
 /// (Solady's pUSD and AERO, an MKR burn without a `Transfer`, HEX's
-/// `stakeStart` with its counter) do the same against v0.7.5.
+/// `stakeStart` with its counter) do the same against v0.7.5. The v0.7.7
+/// transaction slices add two archive-checked balances each to v0.7.6.
 #[test]
-fn captured_v075_blocks_match_their_rows_and_same_block_balance_of() {
+fn captured_blocks_match_their_rows_and_same_block_balance_of() {
     use sha2::Digest;
     use std::collections::BTreeMap;
     let sets = [
         ("v075", include_str!("fixtures/v075/cases.json"), "added_since_v074"),
         ("v076", include_str!("fixtures/v076/cases.json"), "added_since_v075"),
+        ("v077", include_str!("fixtures/v077/cases.json"), "added_since_v076"),
     ];
     for (set, json, added) in sets {
         let dir = format!("{}/tests/fixtures/{set}", env!("CARGO_MANIFEST_DIR"));

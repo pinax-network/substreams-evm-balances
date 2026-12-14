@@ -1,0 +1,282 @@
+{
+ "source": "Saved final sf.ethereum.type.v2.Block captures with Extended traces from the December 2026 four-network balance audit. source_block_sha256 hashes each original block payload.",
+ "extraction": "Each fixture keeps one full transaction trace and all other top-level fields from the source block. Only the other transaction_traces entries (field 10) were removed. Every retained field keeps its original wire bytes and order.",
+ "rows": "Every row expected on the fixture. The committed v0.7.6 map_events WASM provides the baseline. added_since_v076 contains the two absent holders of the target token. differs_on_full_block gives full-block values for baseline rows changed by other transactions.",
+ "chain_values": "Archive balanceOf at this block for both added holders only. The December 13, 2026 audit checked each pair at the block and its parent against the saved hashes. Other fixture rows are regression checks against v0.7.6.",
+ "rules": {
+  "C": "Paired checkpoint appends with verified preimages and opening balanceOf reads",
+  "P": "Paired packed storage updates corroborated by keyed closing balanceOf reads",
+  "B": "B20 balance updates at derived holder keys without recorded preimages"
+ },
+ "cases": [
+  {
+   "file": "eth-26610415-checkpoint-transfer-from.pb",
+   "chain": "ethereum",
+   "block": 26610415,
+   "block_hash": "0x6e4436aaa4ac6d4aed9d6d2eee8a96d000e0d40021d35f5a6c276ab008fa597a",
+   "ver": 5,
+   "source_block_sha256": "ad0c6be49c2c52e4b017ffcb21bcdf3408bf79ef51af1237e0558b63db2b2107",
+   "fixture_sha256": "c4f563fe0f0403e952f03a928bf97141d0905c4e8410653bfc7d941d474ea66e",
+   "token": "0x3f382dbd960e3a9bbceae22651e88158d2791550",
+   "kept_transactions": [
+    116
+   ],
+   "selection": "Transaction 116 of 163 transaction traces, containing both sampled holders",
+   "rule": "C",
+   "demonstrates": "Two balanceOf reads precede the checkpoint appends. The transferFrom frame also spends a nested allowance.",
+   "rows": {
+    "0x3f382dbd960e3a9bbceae22651e88158d2791550": {
+     "0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf": "9630532467742227907391808",
+     "0xa40a12d0c47c9b7d91ca0c93e900892c3b45f000": "2000000000000000000"
+    }
+   },
+   "added_since_v076": {
+    "0x3f382dbd960e3a9bbceae22651e88158d2791550": {
+     "0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf": "9630532467742227907391808",
+     "0xa40a12d0c47c9b7d91ca0c93e900892c3b45f000": "2000000000000000000"
+    }
+   },
+   "differs_on_full_block": {},
+   "chain_values": {
+    "0x3f382dbd960e3a9bbceae22651e88158d2791550": {
+     "0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf": "9630532467742227907391808",
+     "0xa40a12d0c47c9b7d91ca0c93e900892c3b45f000": "2000000000000000000"
+    }
+   }
+  },
+  {
+   "file": "eth-26610421-ldo-checkpoints.pb",
+   "chain": "ethereum",
+   "block": 26610421,
+   "block_hash": "0xf172fcfe8584805d20b82967b53d341e32b1d80f8b89253eb69d329a0b0103c0",
+   "ver": 5,
+   "source_block_sha256": "bedd5d07ff162b0c43ae6d587be5b63b20e3990d87bad9dad692618e7d477aa8",
+   "fixture_sha256": "564c2507f95edae479b58ba8d577a27a51e2256723ff1c60696774c35539c985",
+   "token": "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
+   "kept_transactions": [
+    94
+   ],
+   "selection": "Transaction 94 of 165 transaction traces, containing both sampled holders",
+   "rule": "C",
+   "demonstrates": "LDO appends two checkpoints. Both holders have balanceOf reads before and after the writes.",
+   "rows": {
+    "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": {
+     "0x941ddc62f8699f448e86c798e62520550616503d": "221660532",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "11115045556"
+    },
+    "0x5a98fcbea516cf06857215779fd812ca3bef1b32": {
+     "0x000000000004444c5dc75cb358380d2e3de08a90": "363004092326566417034983",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "240925589837808790587525"
+    },
+    "0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e": {
+     "0x09c5f9b273de8d41e5dce0867ca67e78c92a3a32": "6671301528",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "348523779"
+    },
+    "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9": {
+     "0x4674abc5796e1334b5075326b39b748bee9eaa34": "1082949336647431689019",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "906032708039570071757"
+    },
+    "0x808507121b80c02388fad14726482e061b8da827": {
+     "0x7b15b17969b58679a37ce62ee382fc6fd9ce6f5a": "943955910613723226849",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "4885405279002375025689"
+    },
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+     "0x000000000004444c5dc75cb358380d2e3de08a90": "39425003029399",
+     "0x09c5f9b273de8d41e5dce0867ca67e78c92a3a32": "2071478983481",
+     "0x4786bb29a1589854204a4e62dcbe26a571224c0f": "1146460566794",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "4936362139630"
+    },
+    "0xaaee1a9723aadb7afa2810263653a34ba2c21c7a": {
+     "0xc2eab7d33d3cb97692ecb231a5d0e4a649cb539d": "27597031865437897044337276812213",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "40112779735821591389529410987"
+    },
+    "0xabd4c63d2616a5201454168269031355f4764337": {
+     "0xb2dc4d7627501338b578985c214208eb32283086": "8247249262218068877883465",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "89128901927855377719829"
+    },
+    "0xc00e94cb662c3520282e6f5717214004a7f26888": {
+     "0x000000000004444c5dc75cb358380d2e3de08a90": "350092541187106631956",
+     "0x31503dcb60119a812fee820bb7042752019f2355": "2244303560413453677568",
+     "0x4786bb29a1589854204a4e62dcbe26a571224c0f": "42255952654966058488655",
+     "0x7b15b17969b58679a37ce62ee382fc6fd9ce6f5a": "59887220921023190483",
+     "0xcffdded873554f362ac02f8fb1f02e5ada10516f": "3673152553028406946731",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "857120928468269422548",
+     "0xea4ba4ce14fdd287f380b55419b1c5b6c3f22ab6": "59957353922741966384495"
+    },
+    "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+     "0x31503dcb60119a812fee820bb7042752019f2355": "18641745826836568674",
+     "0x4674abc5796e1334b5075326b39b748bee9eaa34": "81565042351800377308",
+     "0xb2dc4d7627501338b578985c214208eb32283086": "33228396880298834642",
+     "0xc2eab7d33d3cb97692ecb231a5d0e4a649cb539d": "1003698712808347192087",
+     "0xcffdded873554f362ac02f8fb1f02e5ada10516f": "30508578610628227546",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "5182825852495026948442",
+     "0xea4ba4ce14fdd287f380b55419b1c5b6c3f22ab6": "9617532539957621866"
+    },
+    "0xcb1592591996765ec0efc1f92599a19767ee5ffa": {
+     "0x000000000004444c5dc75cb358380d2e3de08a90": "18590567495671110004564015",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "84594881344103837272546"
+    },
+    "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+     "0x941ddc62f8699f448e86c798e62520550616503d": "61068918767",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "6266916625811"
+    }
+   },
+   "added_since_v076": {
+    "0x5a98fcbea516cf06857215779fd812ca3bef1b32": {
+     "0x000000000004444c5dc75cb358380d2e3de08a90": "363004092326566417034983",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "240925589837808790587525"
+    }
+   },
+   "differs_on_full_block": {
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+     "0x000000000004444c5dc75cb358380d2e3de08a90": "39425010288733"
+    }
+   },
+   "chain_values": {
+    "0x5a98fcbea516cf06857215779fd812ca3bef1b32": {
+     "0x000000000004444c5dc75cb358380d2e3de08a90": "363004092326566417034983",
+     "0xe41698520e4817b55c1841859a36847d50f0c82f": "240925589837808790587525"
+    }
+   }
+  },
+  {
+   "file": "eth-26610418-packed-high.pb",
+   "chain": "ethereum",
+   "block": 26610418,
+   "block_hash": "0xb09ce2ee5c9f3e249f321024114eab97542bbc781a2995791fd881cb559028a7",
+   "ver": 5,
+   "source_block_sha256": "fdc7a19d5f0aa6074790d96f4748abe4ffcefc113a66c4b73dd580ba2ad6f789",
+   "fixture_sha256": "c390a9759646af55330495303ea28fa7bb8a29a91c244e87215c390b131c413b",
+   "token": "0x5de869e3e62b0fb2c15573246ba3bb3fd97a2275",
+   "kept_transactions": [
+    168
+   ],
+   "selection": "Transaction 168 of 328 transaction traces, containing both sampled holders",
+   "rule": "P",
+   "demonstrates": "Closing balanceOf reads agree with the high 96-bit fields. The low 160 bits stay constant.",
+   "rows": {
+    "0x04fa0d235c4abf4bcf4787af4cf447de572ef828": {
+     "0x000000000004444c5dc75cb358380d2e3de08a90": "280988562412498610118888",
+     "0x001b6450083e531a5a7bf310bd2c1af4247e23d4": "13442959994916432756376"
+    },
+    "0x5de869e3e62b0fb2c15573246ba3bb3fd97a2275": {
+     "0x3b5c3b263996722cc19ef2c9fe05d7d987c071e8": "1752528439562045796",
+     "0x8ab67740a71c94ee5a55357e59fc84998c951620": "7853581249547299770"
+    },
+    "0x6b175474e89094c44da98b954eedeac495271d0f": {
+     "0x8ab67740a71c94ee5a55357e59fc84998c951620": "19280477064301490137",
+     "0xe92cc0e5db597066b3c26016b2fb32830401a31a": "145907216557038673307"
+    },
+    "0x6fb3e0a217407efff7ca062d46c26e5d60a14d69": {
+     "0x000000000004444c5dc75cb358380d2e3de08a90": "3841131495719128492236942",
+     "0x3aacfbc97573ed2f57f3feedbacc99c52cdeeab6": "169613636464861389039171"
+    },
+    "0xa12cc123ba206d4031d1c7f6223d1c2ec249f4f3": {
+     "0x3b5c3b263996722cc19ef2c9fe05d7d987c071e8": "113984383712641161263",
+     "0xb5ef8f38df70f72bc3defe57c2c995a9bcc15b32": "923532967263312197624"
+    },
+    "0xb2089a7069861c8d90c8da3aacab8e9188c0c531": {
+     "0x4efc9e2e3e77732ce2f9612b8f050082c01688bd": "17417037274760515",
+     "0x7f46c12a7ac8343d11652fffdaed411d2d427eb0": "267614968337166",
+     "0xfb2a0400fea98b5efcdf3d8e80b78e726dd48742": "0"
+    },
+    "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+     "0x001b6450083e531a5a7bf310bd2c1af4247e23d4": "2012157682359555321",
+     "0x3aacfbc97573ed2f57f3feedbacc99c52cdeeab6": "364514178907430483",
+     "0x4efc9e2e3e77732ce2f9612b8f050082c01688bd": "671223983896498372",
+     "0x7f46c12a7ac8343d11652fffdaed411d2d427eb0": "71115821300978749",
+     "0xb5ef8f38df70f72bc3defe57c2c995a9bcc15b32": "45565646818092517",
+     "0xe92cc0e5db597066b3c26016b2fb32830401a31a": "101532997997086691",
+     "0xfb2a0400fea98b5efcdf3d8e80b78e726dd48742": "978652419945972444"
+    }
+   },
+   "added_since_v076": {
+    "0x5de869e3e62b0fb2c15573246ba3bb3fd97a2275": {
+     "0x3b5c3b263996722cc19ef2c9fe05d7d987c071e8": "1752528439562045796",
+     "0x8ab67740a71c94ee5a55357e59fc84998c951620": "7853581249547299770"
+    }
+   },
+   "differs_on_full_block": {},
+   "chain_values": {
+    "0x5de869e3e62b0fb2c15573246ba3bb3fd97a2275": {
+     "0x3b5c3b263996722cc19ef2c9fe05d7d987c071e8": "1752528439562045796",
+     "0x8ab67740a71c94ee5a55357e59fc84998c951620": "7853581249547299770"
+    }
+   }
+  },
+  {
+   "file": "eth-26617605-packed-low.pb",
+   "chain": "ethereum",
+   "block": 26617605,
+   "block_hash": "0x31c6d5ab80b653374952d4caadb4febd046317bcc634634c4a9053657b7b58e2",
+   "ver": 5,
+   "source_block_sha256": "189308b64f3dd132076f7ebd9908a1353b2e56d00ba9bc3b24f0fbc7f08fce6a",
+   "fixture_sha256": "a2a6c62ee5fa6c253026c0dc231d7d3cd2f8bec2252f9c11b0ec462643138670",
+   "token": "0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+   "kept_transactions": [
+    202
+   ],
+   "selection": "Transaction 202 of 337 transaction traces, containing both sampled holders",
+   "rule": "P",
+   "demonstrates": "Closing balanceOf reads agree with the low 64-bit fields. The bits above them change.",
+   "rows": {
+    "0xe343167631d89b6ffc58b88d6b7fb0228795491d": {
+     "0xbd590530dc8ad7427a526bd071e4f3b6047b605e": "3217544712856",
+     "0xf199fc4f70a020745c41aa452a0dc43db9a2ca2d": "7089779285956"
+    }
+   },
+   "added_since_v076": {
+    "0xe343167631d89b6ffc58b88d6b7fb0228795491d": {
+     "0xbd590530dc8ad7427a526bd071e4f3b6047b605e": "3217544712856",
+     "0xf199fc4f70a020745c41aa452a0dc43db9a2ca2d": "7089779285956"
+    }
+   },
+   "differs_on_full_block": {},
+   "chain_values": {
+    "0xe343167631d89b6ffc58b88d6b7fb0228795491d": {
+     "0xbd590530dc8ad7427a526bd071e4f3b6047b605e": "3217544712856",
+     "0xf199fc4f70a020745c41aa452a0dc43db9a2ca2d": "7089779285956"
+    }
+   }
+  },
+  {
+   "file": "base-69216117-b20.pb",
+   "chain": "base",
+   "block": 69216117,
+   "block_hash": "0x2332da6738c0c862796e64c3162e0e501d02060a6edf7f4e0a99eb1eb5abcf9b",
+   "ver": 5,
+   "source_block_sha256": "5e0da0d703a97f2b4cb1438c850836226be2ea0c3246c4b4ff93402f6f98cb28",
+   "fixture_sha256": "189ba6e15b0ce4b4cd35dfb558792815fbc4961d70a7b483ac019f3bfaf4885e",
+   "token": "0xb200000000000000000000fd2f87532b90095211",
+   "kept_transactions": [
+    8
+   ],
+   "selection": "Transaction 8 of 34 transaction traces, containing both sampled holders",
+   "rule": "B",
+   "demonstrates": "A B20 transfer has no same-frame write preimages or balanceOf calls.",
+   "rows": {
+    "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+     "0x41e21950362b1014bc629252ecfff8fca5f1646c": "244218135162",
+     "0xe4a42541e0f1623539652d33c612e9aee950c827": "299980105677"
+    },
+    "0xb200000000000000000000fd2f87532b90095211": {
+     "0x41e21950362b1014bc629252ecfff8fca5f1646c": "39553841486",
+     "0xe4a42541e0f1623539652d33c612e9aee950c827": "2954786824"
+    }
+   },
+   "added_since_v076": {
+    "0xb200000000000000000000fd2f87532b90095211": {
+     "0x41e21950362b1014bc629252ecfff8fca5f1646c": "39553841486",
+     "0xe4a42541e0f1623539652d33c612e9aee950c827": "2954786824"
+    }
+   },
+   "differs_on_full_block": {},
+   "chain_values": {
+    "0xb200000000000000000000fd2f87532b90095211": {
+     "0x41e21950362b1014bc629252ecfff8fca5f1646c": "39553841486",
+     "0xe4a42541e0f1623539652d33c612e9aee950c827": "2954786824"
+    }
+   }
+  }
+ ]
+}
