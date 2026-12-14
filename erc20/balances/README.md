@@ -15,7 +15,7 @@ and [`proto/v1/balances.proto`](../../proto/v1/balances.proto).
 It takes no params, uses no stores and adds no protobufs; its only cache is
 the `map_events` output, and `db_out` takes no params either. Balances are
 inferred per block for every contract from its `Transfer` flows and persisted
-storage. There are no layouts, token lists or RPC calls.
+storage. There are no layout parameters, token lists or RPC calls.
 
 This module requires Firehose Extended blocks. It lives in
 `substreams-evm-balances` (formerly `substreams-evm-extended`) so Extended-only
@@ -206,6 +206,43 @@ longer recorded preimages are never decoded. Per block and per contract
 Writes chain, and reads compare with the stored word, in execution order: by
 ordinal, except in a recognized Polygon state-sync transaction, which is
 ordered by depth-1 call, then ordinal ([Polygon state syncs](#limits)).
+
+### Paired transfers since v0.7.7
+
+The normal path still requires a winning mapping and drops ambiguous reads.
+Three narrower cases use the same block, candidate, persistence and truncation
+checks. None carries balances forward or emits an amount from logs alone.
+
+- Base B-20 asset precompiles record no Keccak preimages. For the
+  [asset variant](https://github.com/base/base/blob/05c325d16ae9b51509ed8176aade6c443715b273/crates/common/precompiles/src/b20_factory/variant.rs#L60-L69),
+  test the [base.b20 namespace](https://github.com/base/base/blob/05c325d16ae9b51509ed8176aade6c443715b273/crates/common/precompiles/src/common/core_storage.rs#L11-L38)
+  at offsets 4 (balances) and 5 (nested allowances). Only direct precompile
+  leaf calls with exact input, return and log shapes qualify. Both verified
+  holder keys must change by the signed transfer amounts. Every other write
+  must be an explained approval or allowance debit. Existing read vetoes and
+  write continuity checks still apply.
+- Without a direct vote, a single transfer can append two MiniMe-style
+  checkpoints. Both opening balances require pure keyed reads. Verify both
+  length updates and array hashes, the exact index and block height in each
+  new checkpoint, and both signed deltas. A transferFrom also needs a verified
+  allowance debit. Any conflicting closing read drops the pair.
+- A pair of single-word writes can instead have pure keyed closing reads on
+  both sides. Each returned value and signed change must match the same
+  field on both sides, either the top 96 bits above unchanged metadata or
+  the bottom 64 bits under changing metadata. No mask is learned for other
+  holders. A packed AAVE word without such evidence remains unknown.
+
+[Captured transactions](tests/fixtures/v077/cases.json) cover all three
+cases. [The four-network audit](https://github.com/pinax-network/substreams-evm-balances/pull/185)
+lists the eight inclusive block ranges and observed holders. With no seeded
+holders, the offline replay of those 152 blocks kept all 10,384 v0.7.6 rows
+unchanged and added 49 Base and 10 Ethereum observations. The saved archive
+sample confirmed 20 of the 59 previously omitted changes (12 Base, eight
+Ethereum) plus two parent values. The other 37 additions matched independently
+derived Base storage words. All 54 comparable in-block B-20 reads agreed.
+The remaining 39 sampled omissions include all eight sampled changes to zero.
+This targeted comparison does not establish population recall or live
+qualification.
 
 ## Producer releases
 
@@ -461,8 +498,8 @@ and holders.
   word (rule 6). On 2026-10-30 Circle blacklisted a holder in the block that
   credited it 33,005.12 USDC (Ethereum block 26,302,175), and v0.7.4 left it
   at its earlier 0.
-- **Packed balance words.** A holder whose word packs other fields above the
-  balance gets no row while those fields are nonzero (rules 3 and 4): AAVE's
+- **Packed balance words.** Except for [paired transfers](#paired-transfers-since-v077), a holder
+  whose word packs other fields above the balance gets no row while those fields are nonzero (rules 3 and 4): AAVE's
   delegating holders and delegatees, the stkAAVE contract among them, and
   USDG's accounts with a timestamp and an accumulator. Their rows stay at the
   last value a block emitted. Reading the low field would need the field's
@@ -475,8 +512,8 @@ and holders.
   (`0xe6a51bd4…`), so it has no write of its own; SOS (OpenDAO) stores each
   balance shifted left by 8 bits, so every holder's word moves by 256 times
   its flow; Base's `0xb2000000…` tokens are implemented by the client, with
-  the code byte `0xef` and no Keccak preimages, under keys that no standard
-  order matches; and WUSD (Base) and sUSDe keep a per-holder deposit total
+  the code byte `0xef` and no Keccak preimages, under the protocol namespace
+  [checked since v0.7.7](#paired-transfers-since-v077); and WUSD (Base) and sUSDe keep a per-holder deposit total
   struct next to the balance, which ties or shadows it in blocks where one
   holder's mint or burn is the token's only activity (since v0.7.6 sUSDe's
   cooldown struct no longer shadows it).
@@ -519,7 +556,7 @@ make -C erc20/balances build schema   # release WASM and clickhouse/schema.sql
 Committed spkgs come from CI's "Package hashes" artifact, not from a local
 `make pack` (a macOS build has other module hashes than CI's Linux build).
 Since v0.7.0 the package is `evm_balances_erc20`, with `map_events` and
-`db_out`. Its latest committed spkg is `spkg/evm-balances-erc20-v0.7.6.spkg`
+`db_out`. Its latest committed spkg is `spkg/evm-balances-erc20-v0.7.7.spkg`
 (from CI's artifact), not live-qualified. v0.7.1
 decodes the block with a 1 GiB element budget instead of buffa's 32 MiB
 default, which BSC block 43,772,003 (29.9 MB encoded) failed; it gives the
