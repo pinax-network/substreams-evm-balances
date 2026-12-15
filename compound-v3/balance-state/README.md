@@ -58,12 +58,10 @@ The slot numbers and bit ranges are **compiler-verified**: `solc 0.8.15
 [`docs/evidence/storage-layouts/comet@f766f515.json`](../../docs/evidence/storage-layouts/comet@f766f515.json)
 and [`tests/storage_layout.rs`](tests/storage_layout.rs) pins every fixture slot
 and bit range to it and checks that no compiled slot is left unreviewed
-([provenance](../../docs/storage-layout-provenance.md)). The implementation
-address, its code hash and the activation block are **not verified**: no
-Ethereum Extended blocks are cached locally, and each live Firehose or RPC
-step needs the owner's OK ([live use](../../AGENTS.md#evidence)). The
-fixture uses placeholder `implementation` and `activation_block` values for
-that reason; a real epoch must replace them after qualification.
+([provenance](../../docs/storage-layout-provenance.md)). The synthetic fixture uses placeholder
+`implementation` and `activation_block` values. The
+[Ethereum replay](#ethereum-replay) applies the observed implementation and
+the rate constants returned by its getters at the sampled heights.
 
 `activation_ordinal` (optional, default `0`) is the first execution ordinal of
 `activation_block` at which the epoch applies. Effects earlier in that block,
@@ -119,10 +117,6 @@ observations or a verified checkpoint are required. See the
 [contract](../../docs/balance-state-contract.md) and the synthetic
 [projector-to-consumer tests](https://github.com/pinax-network/substreams-evm-balances/blob/6dade8957887c0c278cfa8da6bef61b9cc22f534/common/retention/tests/projector_invalidation.rs).
 
-This emission revision has offline synthetic validation only. Previously
-saved replay results and live package digests describe their original builds;
-they do not qualify this new build or its invalidation behavior.
-
 ## Fail-closed rules
 
 | Condition | Result |
@@ -141,18 +135,48 @@ Reverted frames and failed transactions never contribute, per the shared
 cargo test --locked -p compound-v3-balance-state
 cargo clippy --locked -p compound-v3-balance-state --all-targets -- -D warnings
 cargo check --locked -p compound-v3-balance-state --target wasm32-unknown-unknown
-make -C compound-v3/balance-state build
+make -C compound-v3/balance-state pack
 ```
 
-The tests are synthetic: the guard slot and scales against the pinned
-labels; positive, zero, negative and int104-extreme principals, sign
-crossings, tracking-only writes and first-time holders; same-block repeated
-writes with provenance; every decoded field of both market words; a routine
-supply in a delegatecall frame with the reentrancy guard and a system-call
-write; activation, heartbeat and carryover flags; pointer and code
-invalidations versus the binding write; reviewed mapping chains; unresolved
-writes; reverted frames, FAILED and REVERTED transactions; every
-`validate_block` refusal; pre-activation blocks; two markets in one block;
-determinism under input permutation; and every parameter refusal. There is
-no captured-block replay for this package yet; see issue
-[#15](https://github.com/pinax-network/substreams-evm-balances/issues/15).
+Synthetic tests cover signed principal limits and sign changes, tracking-only
+writes, delegate calls, implementation changes, reverts, broken ordering,
+successor epochs and incomplete inputs. The historical
+[conformance model](https://github.com/pinax-network/substreams-evm-balances/blob/6dade8957887c0c278cfa8da6bef61b9cc22f534/conformance/src/comet.rs)
+documents accrual and integer rounding.
+
+## Ethereum replay
+
+On 2026-12-15, four independent windows of Ethereum Extended v5 blocks
+were replayed for USDC Comet `0xc3d688b66703497daa19211eedff47f25384cdc3`.
+The proxy pointed to `0x0b07565a8ef48170e15918b251ebd95109b23255`
+at all twelve sampled heights. Both kink getters returned 90%. Using the
+synthetic 80% fixture here would give incorrect rates. The
+[archive observations](tests/fixtures/mainnet-replay.json) record the exact
+getter values, runtime digests and source block hashes. Each window starts
+with the parent and ends one idle block after the observed transaction.
+
+| Window (inclusive) | Transaction | Metric | Closing amount | Amount 12 seconds later |
+| --- | --- | --- | ---: | ---: |
+| 26,616,011–26,616,013 | 141 in 26,616,012 | Debt | 3,451,967,973 | 3,451,968,014 |
+| 26,616,098–26,616,100 | 153 in 26,616,099 | Supply | 25,903,214,541,276 | 25,903,214,755,352 |
+| 26,616,818–26,616,820 | 47 in 26,616,819 | Supply | 6,776,629,845,303 | 6,776,629,901,317 |
+| 26,617,025–26,617,027 | 157 in 26,617,026 | Supply | 264,650,018 | 264,650,020 |
+
+Amounts are USDC base units for the nonzero position in each window.
+Transaction 141 changed the borrower's signed principal from −2,421,680,689
+to −2,694,922,788. Supply stayed zero at all three clocks. Transaction 47
+also affected a fifth holder who returned to zero after two writes.
+All 15 holder/block observations agreed with both archive getters.
+
+The [Rust regressions](tests/captures.rs) retain each active transaction and
+its original block header. The slices matched the complete blocks' output.
+The tests verify both ends of the six decoded global fields and every
+principal write, including the round trip to zero. They reconstruct the
+supply and borrow indices at the transaction time and check supply and
+debt using each clock. The idle block needs no synthetic holder row.
+For a daily value, carry the principal and market inputs forward within the
+same epoch and recompute the indices at the last block of the day.
+
+Each test starts a fresh binding at its active block. These samples do not
+establish historical activation, continuity across gaps, producer or tracer
+versions, or complete holder coverage. No other holders were initialized.

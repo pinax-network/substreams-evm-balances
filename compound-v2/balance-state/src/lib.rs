@@ -37,9 +37,12 @@ pub const SPEC_REVISION: u32 = 4;
 /// Producer versions whose execution ordinals are qualified (version 3 has
 /// broken system-call ordinals and is refused by the contract).
 pub const QUALIFIED_PRODUCER_VERSIONS: [i32; 2] = [4, 5];
-/// `blocksPerYear` of every bound rate model (BaseJumpRateModelV2,
-/// LegacyJumpRateModelV2 and the 2019 WhitePaperInterestRateModel).
+/// `blocksPerYear` of the original jump and WhitePaper model bindings.
 pub const BLOCKS_PER_YEAR: &str = "2102400";
+const CETH_JUMP_ID: &str = "compound-v2/legacy-jump-rate-model-v2-2628000";
+const CETH: [u8; 20] = substreams::hex!("4ddc2d193948926d02f9b1fe9e1daa0718270ed5");
+const CETH_JUMP_ADDRESS: [u8; 20] = substreams::hex!("f9583618169920c544ec89795a346f487cb5a227");
+const CETH_JUMP_PIN: &str = "sha256:de5c21babdd065cd0988b76bae5607f5d86d8183d35d64eaf89dda18a4357e9e";
 const EXP_SCALE: &str = "1000000000000000000";
 /// Words a mapping value struct may span (BorrowSnapshot has two).
 const MAX_STRUCT_WORDS: u8 = 4;
@@ -318,6 +321,46 @@ impl Market {
     }
 }
 
+// The two observed Ethereum LegacyJumpRateModelV2 deployments have the
+// same layout but different compiled constants. Never infer the revision
+// from a caller-supplied annualization factor. See docs/evidence/storage-layouts.
+fn check_rate_model(chain: u64, m: &MarketConfig, ctoken: &[u8], address: &[u8]) -> Result<(), Error> {
+    let model = &m.rate_model;
+    let annual = model.constants.get("blocks_per_year").map(String::as_str);
+    let deployed = address == CETH_JUMP_ADDRESS;
+    if !deployed && model.model_id != CETH_JUMP_ID && model.source_pin != CETH_JUMP_PIN {
+        return require(
+            annual == Some(BLOCKS_PER_YEAR),
+            "rate model blocks_per_year constant must equal the pinned 2102400",
+        );
+    }
+    let mut pointer = [0; 32];
+    pointer[31] = 7;
+    require(
+        chain == 1
+            && m.kind == "cether"
+            && ctoken == CETH
+            && m.ctoken_decimals == 8
+            && m.underlying.decimals == 18
+            && slot(&m.slots.interest_rate_model, "interest_rate_model")? == pointer
+            && deployed
+            && model.model_id == CETH_JUMP_ID
+            && model.source_pin == CETH_JUMP_PIN
+            && annual == Some("2628000")
+            && model.constants.len() == 1,
+        "cETH blocks_per_year requires the reviewed Ethereum jump model, code pin and constant",
+    )?;
+    let fields = ["multiplier_per_block", "base_rate_per_block", "jump_multiplier_per_block", "kink"];
+    require(model.slots.len() == fields.len(), "incomplete cETH jump rate slots")?;
+    for (i, field) in fields.iter().enumerate() {
+        let mut expected = [0; 32];
+        expected[31] = (i + 1) as u8;
+        let key = model.slots.get(*field).ok_or_else(|| Error::msg("missing cETH jump rate slot"))?;
+        require(slot(key, field)? == expected, "incorrect cETH jump rate slot")?;
+    }
+    Ok(())
+}
+
 pub fn parse(params: &str) -> Result<Config, Error> {
     let raw: Params = serde_json::from_str(params).map_err(|e| Error::msg(format!("invalid compound-v2 balance-state params: {e}")))?;
     require(raw.chain_id > 0, "chain_id required")?;
@@ -470,10 +513,8 @@ pub fn parse(params: &str) -> Result<Config, Error> {
             require(!r.slots.contains_key(name), "rate model parameter bound as both slot and constant")?;
             rate_model_constants.push((field, decimal(v, name)?, scale));
         }
-        require(
-            r.constants.get("blocks_per_year").map(String::as_str) == Some(BLOCKS_PER_YEAR),
-            "rate model blocks_per_year constant must equal the pinned 2102400",
-        )?;
+        let rate_model = hex_bytes(&r.address, 20, "rate_model.address")?;
+        check_rate_model(raw.chain_id, m, &ctoken, &rate_model)?;
         let market = Market {
             interval: Interval::unbounded(Position::new(m.activation_block, m.activation_ordinal)),
             ctoken,
@@ -496,7 +537,7 @@ pub fn parse(params: &str) -> Result<Config, Error> {
                 .trim()
                 .to_string(),
             cash,
-            rate_model: hex_bytes(&r.address, 20, "rate_model.address")?,
+            rate_model,
             rate_model_pin: format!("{} {}", r.model_id, r.source_pin),
             rate_model_slots,
             rate_model_constants,

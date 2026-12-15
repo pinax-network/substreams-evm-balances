@@ -1,0 +1,201 @@
+{
+ "captured": "2026-12-15",
+ "repository": "compound-finance/compound-protocol",
+ "commit": "4caf72a1f88335adc9cc06acf6f372241369ed01",
+ "commit_note": "All four source files match this commit byte for byte.",
+ "source": "https://eth.blockscout.com/api/v2/smart-contracts/0xd8ec56013ea119e7181d231e5048f90fbbe753c0",
+ "source_sha256": {
+  "contracts/BaseJumpRateModelV2.sol": "32111c1b2bcdb051fa5c2564cd2a5e0662e699472ca5373499f67dca9c71cf47",
+  "contracts/LegacyInterestRateModel.sol": "b6015e1f8ac5b818796beab7c14ccfb9aaee1f04d95216dd894c84c02d667a96",
+  "contracts/LegacyJumpRateModelV2.sol": "99e34556232895653e5d87a456e13858e96f1856ad55ef1157c054dfd4260541",
+  "contracts/SafeMath.sol": "204a19fb7a661c5bafcd5f7916254a457ca1fd9104e5708a73dd5010b11353dc"
+ },
+ "solc": {
+  "version": "0.5.16+commit.9c3226ce.Emscripten.clang",
+  "sha256": "52ad76de0634e875ac3d50e09a0057532ff53c6d851ef61204af1b0d620797b6",
+  "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/bin/soljson-v0.5.16+commit.9c3226ce.js"
+ },
+ "command": "soljson.cwrap('solidity_compile', 'string', ['string', 'number', 'number'])(JSON.stringify({language: 'Solidity', sources, settings}), 0, 0)",
+ "method": "Compiled the four UTF-8 source files at the paths in source_sha256 using the official soljson build and the Solidity standard JSON interface. The sources from the pinned repository with any changes specified in commit_note exactly match the verified source bundle. The deployed bytecode including metadata matches Blockscout byte for byte and the archived Ethereum runtime SHA-256 at each listed block.",
+ "settings": {
+  "evmVersion": "istanbul",
+  "libraries": {},
+  "metadata": {
+   "useLiteralContent": true
+  },
+  "optimizer": {
+   "enabled": true,
+   "runs": 200
+  },
+  "remappings": [],
+  "outputSelection": {
+   "*": {
+    "*": [
+     "storageLayout",
+     "evm.deployedBytecode.object",
+     "metadata"
+    ]
+   }
+  }
+ },
+ "chain_id": 1,
+ "market": "cUSDC",
+ "ctoken": "0x39aa39c021dfbae8fac545936693ac917d5e7563",
+ "rate_model": "0xd8ec56013ea119e7181d231e5048f90fbbe753c0",
+ "blocks_per_year": "2102400",
+ "runtime_sha256": "38e7c7d08978d5bc7c5ed051fe143be4f2c4672084b90a37b2c913c7863ca29b",
+ "runtime_bytes": 1950,
+ "archive_blocks": [
+  {
+   "number": 26616602,
+   "hash": "0x2086d5a0c1d30130d73c512be0f30a2c92a9eef4081364ec0b3d20938fe40e51",
+   "rate_model": "0xd8ec56013ea119e7181d231e5048f90fbbe753c0",
+   "slots": [
+    "0x6d903f6003cca6255d85cca4d3b5e5146dc33925",
+    "23782343987",
+    "0",
+    "518455098934",
+    "800000000000000000"
+   ]
+  },
+  {
+   "number": 26616603,
+   "hash": "0x2ac5f4f3aee4b2387339655e60e90e097c24a9df663c84aa5b227cca69f79c3c",
+   "rate_model": "0xd8ec56013ea119e7181d231e5048f90fbbe753c0",
+   "slots": [
+    "0x6d903f6003cca6255d85cca4d3b5e5146dc33925",
+    "23782343987",
+    "0",
+    "518455098934",
+    "800000000000000000"
+   ]
+  },
+  {
+   "number": 26616604,
+   "hash": "0x713d03986434c5eac299efbbe482b1a44096570a86c4f6265ddc4952eaa65159",
+   "rate_model": "0xd8ec56013ea119e7181d231e5048f90fbbe753c0",
+   "slots": [
+    "0x6d903f6003cca6255d85cca4d3b5e5146dc33925",
+    "23782343987",
+    "0",
+    "518455098934",
+    "800000000000000000"
+   ]
+  }
+ ],
+ "contracts": {
+  "contracts/BaseJumpRateModelV2.sol:BaseJumpRateModelV2": {
+   "storage": [
+    {
+     "astId": 17,
+     "contract": "contracts/BaseJumpRateModelV2.sol:BaseJumpRateModelV2",
+     "label": "owner",
+     "offset": 0,
+     "slot": "0",
+     "type": "t_address"
+    },
+    {
+     "astId": 22,
+     "contract": "contracts/BaseJumpRateModelV2.sol:BaseJumpRateModelV2",
+     "label": "multiplierPerBlock",
+     "offset": 0,
+     "slot": "1",
+     "type": "t_uint256"
+    },
+    {
+     "astId": 24,
+     "contract": "contracts/BaseJumpRateModelV2.sol:BaseJumpRateModelV2",
+     "label": "baseRatePerBlock",
+     "offset": 0,
+     "slot": "2",
+     "type": "t_uint256"
+    },
+    {
+     "astId": 26,
+     "contract": "contracts/BaseJumpRateModelV2.sol:BaseJumpRateModelV2",
+     "label": "jumpMultiplierPerBlock",
+     "offset": 0,
+     "slot": "3",
+     "type": "t_uint256"
+    },
+    {
+     "astId": 28,
+     "contract": "contracts/BaseJumpRateModelV2.sol:BaseJumpRateModelV2",
+     "label": "kink",
+     "offset": 0,
+     "slot": "4",
+     "type": "t_uint256"
+    }
+   ],
+   "types": {
+    "t_address": {
+     "encoding": "inplace",
+     "label": "address",
+     "numberOfBytes": "20"
+    },
+    "t_uint256": {
+     "encoding": "inplace",
+     "label": "uint256",
+     "numberOfBytes": "32"
+    }
+   }
+  },
+  "contracts/LegacyJumpRateModelV2.sol:LegacyJumpRateModelV2": {
+   "storage": [
+    {
+     "astId": 17,
+     "contract": "contracts/LegacyJumpRateModelV2.sol:LegacyJumpRateModelV2",
+     "label": "owner",
+     "offset": 0,
+     "slot": "0",
+     "type": "t_address"
+    },
+    {
+     "astId": 22,
+     "contract": "contracts/LegacyJumpRateModelV2.sol:LegacyJumpRateModelV2",
+     "label": "multiplierPerBlock",
+     "offset": 0,
+     "slot": "1",
+     "type": "t_uint256"
+    },
+    {
+     "astId": 24,
+     "contract": "contracts/LegacyJumpRateModelV2.sol:LegacyJumpRateModelV2",
+     "label": "baseRatePerBlock",
+     "offset": 0,
+     "slot": "2",
+     "type": "t_uint256"
+    },
+    {
+     "astId": 26,
+     "contract": "contracts/LegacyJumpRateModelV2.sol:LegacyJumpRateModelV2",
+     "label": "jumpMultiplierPerBlock",
+     "offset": 0,
+     "slot": "3",
+     "type": "t_uint256"
+    },
+    {
+     "astId": 28,
+     "contract": "contracts/LegacyJumpRateModelV2.sol:LegacyJumpRateModelV2",
+     "label": "kink",
+     "offset": 0,
+     "slot": "4",
+     "type": "t_uint256"
+    }
+   ],
+   "types": {
+    "t_address": {
+     "encoding": "inplace",
+     "label": "address",
+     "numberOfBytes": "20"
+    },
+    "t_uint256": {
+     "encoding": "inplace",
+     "label": "uint256",
+     "numberOfBytes": "32"
+    }
+   }
+  }
+ },
+ "archive_method": "Checked the cToken interestRateModel getter against slot 7 and the deployed model. Each slots array records the model's slots 0–4 in order as owner, multiplierPerBlock, baseRatePerBlock, jumpMultiplierPerBlock and kink. Every word matched the respective getter at the same block."
+}

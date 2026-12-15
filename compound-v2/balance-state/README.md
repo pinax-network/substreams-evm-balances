@@ -47,7 +47,7 @@ silent parameter switch.
 
 The default manifest parameters bind no market and emit only `BlockClock`.
 [`tests/fixtures/mainnet-ctoken-epochs.json`](tests/fixtures/mainnet-ctoken-epochs.json)
-binds cUSDC (`CErc20`, USDC cash via the FiatToken `balances` mapping,
+is the synthetic layout fixture. It binds cUSDC (`CErc20`, USDC cash via the FiatToken `balances` mapping,
 `IRM_USDC_Updateable` LegacyJumpRateModelV2 slots) and cETH (`CEther`, native
 cash, `Base0bps_Slope2000bps` 2019 WhitePaper per-year constants).
 
@@ -62,7 +62,7 @@ The fixture follows that layout (`_guardCounter` 0, name 1, symbol 2,
 `underlying` 18). The 2019 guard counter increments on every `nonReentrant`
 call and is reviewed storage. cUSDC's `LegacyJumpRateModelV2` (2020) keeps
 `BaseJumpRateModelV2`'s storage (multiplier 1, base 2, jump 3, kink 4) and
-arithmetic; cETH's 2019 `WhitePaperInterestRateModel` stores per-year
+arithmetic. The historical cETH fixture's 2019 `WhitePaperInterestRateModel` stores per-year
 `multiplier` (0) and `baseRate` (1) and divides the annual rate per call.
 These slots are **compiler-verified**:
 [`compound-protocol-2019@f385d719.json`](../../docs/evidence/storage-layouts/compound-protocol-2019@f385d719.json)
@@ -71,18 +71,30 @@ These slots are **compiler-verified**:
 and for current-tree delegators such as cDAI
 [`compound-v2@a3214f67.json`](../../docs/evidence/storage-layouts/compound-v2@a3214f67.json)
 (solc 0.8.10), all pinned by [`tests/storage_layout.rs`](tests/storage_layout.rs)
-with completeness checks. That the deployed bytecode was built from these
-trees is **not** verified; it needs the runtime code hashes. The USDC cash
-slot is compiler-verified too (`FiatTokenV2_2` at circlefin/stablecoin-evm v2.2.0: slot 9 is
-`balanceAndBlacklistStates`, whose bit 255 is the blacklist flag masked by
-`_balanceOf`, hence `value_bits: 255` in the fixture). The USDC
-implementation the proxy must hold (`underlying.implementation`) is an
-**unqualified placeholder**. Not verified: the deployed runtime code hashes
-(including which FiatToken version the USDC proxy points to) and the
-placeholder `activation_block` values; no Ethereum Extended blocks are
-cached locally, and each live Firehose or RPC step needs the owner's OK
-([live use](../../AGENTS.md#evidence)). Package version 0.2.0,
-spec revision 4 accepts a complete schedule of reset-only epochs per market.
+with completeness checks. The synthetic fixture's USDC implementation and
+activation heights are placeholders. Slot 9 of FiatTokenV2_2 at
+circlefin/stablecoin-evm v2.2.0 holds `balanceAndBlacklistStates`. Bit
+255 is the blacklist flag, so the cash binding uses `value_bits: 255`.
+
+The [Ethereum replay](#ethereum-replay) applies the observed USDC pointer
+and the deployed cETH jump model. The map accepts `blocks_per_year` of
+`2628000` only for this binding. The other reviewed bindings use `2102400`.
+
+| Required cETH parameter | Value |
+| --- | --- |
+| Chain, kind and market | `1`, `cether`, `0x4ddc2d193948926d02f9b1fe9e1daa0718270ed5` |
+| cToken decimals, underlying decimals and interest rate model pointer slot | 8, 18 and 7 |
+| Rate model address | `0xf9583618169920c544ec89795a346f487cb5a227` |
+| Model ID | `compound-v2/legacy-jump-rate-model-v2-2628000` |
+| Source pin | `sha256:de5c21babdd065cd0988b76bae5607f5d86d8183d35d64eaf89dda18a4357e9e` |
+| Slots 1 through 4 in order | `multiplier_per_block`, `base_rate_per_block`, `jump_multiplier_per_block`, `kink` |
+| Only constant | `blocks_per_year` = `"2628000"` |
+
+The caller must independently verify these bindings before activation. The
+map validates the configuration and watches for later changes. It cannot
+query the implementation or determine which model a market already uses.
+
+Spec revision 4 accepts a complete schedule of reset-only epochs per market.
 Entries may be supplied in any order; IDs must be positive and strictly increase
 in activation order, with unique activation positions. IDs may have gaps.
 Appending a successor changes the raw parameter digest: configure the complete
@@ -133,10 +145,6 @@ invalidated model suspended until a valid newer BOUND. See the
 [contract](../../docs/balance-state-contract.md) and the synthetic
 [projector-to-consumer tests](https://github.com/pinax-network/substreams-evm-balances/blob/6dade8957887c0c278cfa8da6bef61b9cc22f534/common/retention/tests/projector_invalidation.rs).
 
-This emission revision has offline synthetic validation only. Previously
-saved replay results and live package digests describe their original builds;
-they do not qualify this new build or its invalidation behavior.
-
 ## Fail-closed rules
 
 | Condition | Result |
@@ -144,7 +152,7 @@ they do not qualify this new build or its invalidation behavior.
 | Non-Extended block, `Block.ver` not listed (only 4 and 5 may be listed), incomplete transaction data | block fails |
 | Persisted cToken write that is not a configured scalar, `accountTokens` entry, pointer or reviewed slot / mapping member (struct words and nested mappings through verified preimages) | `unresolved storage … refusing incomplete balance state` |
 | Two changes to one key with equal ordinals, or a change whose old value is not the previous new value | `ambiguous` / `discontinuous`, naming the contract, key and ordinals |
-| Cash kind not matching the market kind, unqualified underlying model, ERC-20 cash without `slots.underlying`, an underlying implementation slot without its address, overlapping slots, a rate-model parameter bound both as slot and constant, a constant that is not a canonical uint256 decimal, `blocks_per_year` other than `2102400`, producer versions outside 4 and 5, unknown fields | parameters rejected |
+| Cash kind not matching the market kind, unqualified underlying model, ERC-20 cash without `slots.underlying`, an underlying implementation slot without its address, overlapping slots, a rate-model parameter bound both as slot and constant, a malformed decimal constant, an unreviewed annualization factor or a partial cETH jump binding, producer versions outside 4 and 5, unknown fields | parameters rejected |
 
 Reverted frames and failed transactions never contribute, per the shared
 [`common/persist`](../../common/persist) rules.
@@ -155,18 +163,46 @@ Reverted frames and failed transactions never contribute, per the shared
 cargo test --locked -p compound-v2-balance-state
 cargo clippy --locked -p compound-v2-balance-state --all-targets -- -D warnings
 cargo check --locked -p compound-v2-balance-state --target wasm32-unknown-unknown
-make -C compound-v2/balance-state build
+make -C compound-v2/balance-state pack
 ```
 
-Tests are synthetic: share writes and same-block reduction, an accrual-only
-block with no holder row, every market word, donation-only ERC-20 and native
-cash changes (system-call and block scopes, mid-block activation), rate-model
-slot writes and per-year constants, each invalidation with its evidence, the
-epoch ending at an in-block upgrade, delegator binding and implementation
-code changes, a share write without its preimage, reviewed struct and
-nested-mapping members, reverts, failed transactions, ties, discontinuities
-and every parameter refusal. `conformance::compound_v2` (at `6dade89`) had exact vectors
-computed outside the crate for accrual over one and ten blocks, the kink and
-jump branches, both borrow-rate caps and the 2019 WhitePaper rate. There is no captured-block
-replay for this package yet; see issue
-[#14](https://github.com/pinax-network/substreams-evm-balances/issues/14).
+Synthetic tests cover invalidation, layout and clock guards, donated cash,
+rate changes, repeated writes and successor epochs. The historical
+[conformance model](https://github.com/pinax-network/substreams-evm-balances/blob/6dade8957887c0c278cfa8da6bef61b9cc22f534/conformance/src/compound_v2.rs)
+documents the arithmetic, including truncation at each division.
+
+## Ethereum replay
+
+On 2026-12-15, the two three-block windows below were replayed from complete
+Ethereum Extended v5 captures. Each window covers the parent, a transaction
+affecting the market and the next idle block. The
+[archive observations](tests/fixtures/mainnet-replay.json) include canonical
+block IDs, payload digests, code digests and the nine holder/block observations
+for three holders. [Rust regressions](tests/captures.rs) use the full cUSDC
+block and the cETH transaction slice, which retains the original header and
+transaction bytes. Removing the other transactions preserved every output row.
+
+| Window (inclusive) | Market | Activity and closing shares in base units |
+| --- | --- | --- |
+| 26,612,387–26,612,389 | cETH | Transaction 111 in 26,612,388 redeemed all 251,899,128 shares. Native cash decreased by 50,645,859,717,239,803 wei. |
+| 26,616,602–26,616,604 | cUSDC | Transaction 1 in 26,616,603 left 33,529,519,303,717 shares with the borrower. The liquidator received and redeemed 28,143,800,398,770 shares, closing at zero. |
+
+Both markets matched all six observed state changes and both ends of each
+holder write against the archive. The reserve factor was 100% for both
+markets. Interest and the increase in reserves therefore cancel when
+computing the exchange rate. The tests check the accrued borrow index and
+total borrows independently, as well as the stored and projected rates and
+each holder's `balanceOfUnderlying`.
+
+The historical WhitePaper configuration would misidentify cETH in this
+sample. Both observed rate models are LegacyJumpRateModelV2 deployments,
+with different annualization constants. See the compiled runtime evidence
+for [cETH](../../docs/evidence/storage-layouts/compound-legacy-jump-ceth@f9583618.json)
+and [cUSDC](../../docs/evidence/storage-layouts/compound-legacy-jump-cusdc@d8ec5601.json).
+The USDC proxy pointed to `0x43506849d7c04f9138d1a2050bbf3a0c054402dd`
+at the three cUSDC heights.
+
+The first height of each window is a test boundary. Production use still
+requires independent checks of historical activation, producer and tracer
+versions, runtime continuity and starting state. No other holders were
+initialized or checked.

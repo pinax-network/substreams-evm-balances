@@ -109,9 +109,9 @@ observations or a verified checkpoint are required. See the
 [contract](../../docs/balance-state-contract.md) and the synthetic
 [projector-to-consumer tests](https://github.com/pinax-network/substreams-evm-balances/blob/6dade8957887c0c278cfa8da6bef61b9cc22f534/common/retention/tests/projector_invalidation.rs).
 
-This emission revision has offline synthetic validation only. Previously
-saved replay results and live package digests describe their original builds;
-they do not qualify this new build or its invalidation behavior.
+The current map has [bounded BSC replay coverage](#bsc-archive-checks-and-offline-replay-2026-12-15).
+Its invalidation tests use synthetic transitions. Earlier live package
+digests describe their original builds.
 
 ## Fail-closed rules
 
@@ -165,6 +165,36 @@ Reverted frames and failed transactions never produce rows
 ```sh
 cargo test --locked -p aave-balance-state
 ```
+
+## BSC archive checks and offline replay (2026-12-15)
+
+The v0.2.0 map was replayed locally with the [historical BSC epoch](epochs/bsc-aave-v3.json)
+on 1,024 saved Extended v5 blocks from 122,288,006 to 122,289,029 inclusive.
+The [replay record](docs/evidence/replay-bsc-2026-12-15.json) covers six
+reserve index updates, 22 global rows and four holder rows for three
+addresses, including one zero. Each checked-in transaction slice produced
+the same map output as its full block. No holders were preloaded.
+
+The [regressions](src/tests/archive.rs) replay the three slices and check
+[archive snapshots](tests/fixtures/archive-bsc-2026-12-15.json) at blocks
+122,288,220, 122,288,734 and 122,288,932 and their parents. The sample
+covers four writes to holder balances after reduction and one holder
+without a new write. All ten scaled balances and ten evaluated balances
+agree with the getters. All eight normalized reserve incomes and fourteen
+proxy and implementation checks agree with the corresponding snapshots
+and [earlier runtime evidence](docs/evidence/epoch-binding-bsc-2026-09-22.json).
+
+For example, the aBnbUSDT holder `0x696b…cdc5` kept a scaled balance of
+`11188597767361778657139811` from block 122,288,734 through 122,288,932.
+Its observable balance grew by `995483986733431255` base units over 89
+seconds. A day-end query must evaluate the stored inputs at the closing
+clock. Using the previous evaluated amount would miss the accrued interest.
+Half-up rounding in the final conversion would overstate the close by one
+base unit for this holder.
+
+The captures lack reader and tracer release metadata. Evidence is limited
+to the observed holders and markets. The default still binds no markets.
+`make -C aave/balance-state pack` writes the local package under `out/`.
 
 ## Live qualification (BSC, 2026-09-22)
 

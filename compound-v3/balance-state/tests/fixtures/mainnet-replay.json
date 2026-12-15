@@ -1,0 +1,368 @@
+{
+  "source": "Ethereum mainnet Extended v5 blocks and same-height archive RPC reads, 2026-12-15. Hashes are SHA-256 of the original Firehose payloads, test fixture files and decoded eth_getCode bytes. All balances are integers in token base units.",
+  "cases": [
+    {
+      "market": "comet",
+      "address": "0xc3d688b66703497daa19211eedff47f25384cdc3",
+      "runtime": {
+        "market": {
+          "bytes": 1878,
+          "sha256": "882d25cd6d729bac78ed7e63b0f05e2a476394850343864e2dab53a7ecc9812a"
+        },
+        "implementation": {
+          "address": "0x0b07565a8ef48170e15918b251ebd95109b23255",
+          "bytes": 18599,
+          "sha256": "c0e132e106da8ce886e1652c98d0fcc99f51b3617acf8edf4eeeab9d7f66cb51"
+        }
+      },
+      "file": "eth-26616012-tx141.pb",
+      "tx_index": 141,
+      "tx_hash": "0xe2684aaf6db5d23a487d051f1a92ea69ad8303d82f26e6ce79c43043e1c8e9c0",
+      "fixture_sha256": "bc949f336865f75a0087aa1c03f70bc49d7e670b317aedf6097a94f491589322",
+      "immutables": {
+        "supplyKink": "900000000000000000",
+        "supplyPerSecondInterestRateSlopeLow": "1141552511",
+        "supplyPerSecondInterestRateSlopeHigh": "101344495180",
+        "supplyPerSecondInterestRateBase": "0",
+        "borrowKink": "900000000000000000",
+        "borrowPerSecondInterestRateSlopeLow": "880834601",
+        "borrowPerSecondInterestRateSlopeHigh": "114155251141",
+        "borrowPerSecondInterestRateBase": "475646879",
+        "baseScale": "1000000",
+        "baseIndexScale": "1000000000000000",
+        "factorScale": "1000000000000000000",
+        "baseToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+      },
+      "before": {
+        "number": 26616011,
+        "hash": "0xb540dd479b4a2e1f9dd3cf69782d8bc9a40a1f946f0f54965c67cd252a819654",
+        "parent": "0x40bd948cf45ae16e0cd526c2222c7f29afced9af7f3c955fb8d7d05900699068",
+        "timestamp": 1797100811,
+        "transactions": 293,
+        "source_sha256": "df6e6a0e411e01fb47fa0ed97bc487c8c54936443d33695d9f35cb2c773e63b7",
+        "fields": {
+          "totalsBasic": ["1213132689868946", "1280914609580414", "320465012956", "1286345147069", "279837430192306", "159893376905433", "1797100247", "0"]
+        },
+        "holders": {
+          "0x4ee74d9027db9f46944cccdcea74211e4fd0d785": {
+            "principal": "-2421680689",
+            "balanceOf": "0",
+            "borrowBalanceOf": "3101967936"
+          }
+        }
+      },
+      "active": {
+        "number": 26616012,
+        "hash": "0xd490efedd956c9b28d29f49c80adaef5323b6243a9b14496c7dbf4609d79c8fe",
+        "parent": "0xb540dd479b4a2e1f9dd3cf69782d8bc9a40a1f946f0f54965c67cd252a819654",
+        "timestamp": 1797100823,
+        "transactions": 319,
+        "source_sha256": "3d6f218b7cb1209b923ac0cbb100963b0a15b8c446a923088683db6a76652169",
+        "fields": {
+          "totalsBasic": ["1213133171110617", "1280915352594914", "320465012956", "1286345147069", "279837430192306", "159893650147532", "1797100823", "0"]
+        },
+        "holders": {
+          "0x4ee74d9027db9f46944cccdcea74211e4fd0d785": {
+            "principal": "-2694922788",
+            "balanceOf": "0",
+            "borrowBalanceOf": "3451967973"
+          }
+        }
+      },
+      "idle": {
+        "number": 26616013,
+        "hash": "0x8998cad03856f8361e9a714ba8f1626269dae6df1eb4be8ad2a9ce5a67f0b353",
+        "parent": "0xd490efedd956c9b28d29f49c80adaef5323b6243a9b14496c7dbf4609d79c8fe",
+        "timestamp": 1797100835,
+        "transactions": 224,
+        "source_sha256": "4b70a6323cfdf3f00452815ae2d9e1790af779f92149fde831193a7aabebff51",
+        "fields": {
+          "totalsBasic": ["1213133171110617", "1280915352594914", "320465012956", "1286345147069", "279837430192306", "159893650147532", "1797100823", "0"]
+        },
+        "holders": {
+          "0x4ee74d9027db9f46944cccdcea74211e4fd0d785": {
+            "principal": "-2694922788",
+            "balanceOf": "0",
+            "borrowBalanceOf": "3451968014"
+          }
+        }
+      }
+    },
+    {
+      "market": "comet",
+      "address": "0xc3d688b66703497daa19211eedff47f25384cdc3",
+      "runtime": {
+        "market": {
+          "bytes": 1878,
+          "sha256": "882d25cd6d729bac78ed7e63b0f05e2a476394850343864e2dab53a7ecc9812a"
+        },
+        "implementation": {
+          "address": "0x0b07565a8ef48170e15918b251ebd95109b23255",
+          "bytes": 18599,
+          "sha256": "c0e132e106da8ce886e1652c98d0fcc99f51b3617acf8edf4eeeab9d7f66cb51"
+        }
+      },
+      "file": "eth-26616099-tx153.pb",
+      "tx_index": 153,
+      "tx_hash": "0xa4a851b5282a12e64c8072380fb1cd9454d4d4139a4c569a87be9dff00d11b7f",
+      "fixture_sha256": "4f0f226810a8e78510b6407e9a977f99eca52b0248feab644f9513ffd8bdef17",
+      "immutables": {
+        "supplyKink": "900000000000000000",
+        "supplyPerSecondInterestRateSlopeLow": "1141552511",
+        "supplyPerSecondInterestRateSlopeHigh": "101344495180",
+        "supplyPerSecondInterestRateBase": "0",
+        "borrowKink": "900000000000000000",
+        "borrowPerSecondInterestRateSlopeLow": "880834601",
+        "borrowPerSecondInterestRateSlopeHigh": "114155251141",
+        "borrowPerSecondInterestRateBase": "475646879",
+        "baseScale": "1000000",
+        "baseIndexScale": "1000000000000000",
+        "factorScale": "1000000000000000000",
+        "baseToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+      },
+      "before": {
+        "number": 26616098,
+        "hash": "0x22e45953855de00f00f164de88a68713b1e7eec0cc8e4bd6d8f865b7b664671b",
+        "parent": "0x47fdcd6d3551247a74f3bc223ec40fc858f8b42e24e2dac9ed080981280a3203",
+        "timestamp": 1797101879,
+        "transactions": 204,
+        "source_sha256": "df9169d37ddc97723ed752b4bf9ef0515ffbf5095043a03334df0f789d56fd2a",
+        "fields": {
+          "totalsBasic": ["1213133171110617", "1280915352594914", "320465012956", "1286345147069", "279837430192306", "159893650147532", "1797100823", "0"]
+        },
+        "holders": {
+          "0xb9e62cb9b4ce8ec13c886fae67369da417ee2714": {
+            "principal": "21352709547895",
+            "balanceOf": "25903699084676",
+            "borrowBalanceOf": "0"
+          }
+        }
+      },
+      "active": {
+        "number": 26616099,
+        "hash": "0xe2ca5fdfd496f4e7eca149605ba2599a3772c1da5623fd5d37d1164f9f22c30e",
+        "parent": "0x22e45953855de00f00f164de88a68713b1e7eec0cc8e4bd6d8f865b7b664671b",
+        "timestamp": 1797101891,
+        "transactions": 189,
+        "source_sha256": "3b06db4de555d610410b9a5c3177b101ae57caf4a54db96e1feea872926b9c6b",
+        "fields": {
+          "totalsBasic": ["1213134063414925", "1280916730269809", "320465012956", "1286345147069", "279837030601284", "159893650147532", "1797101891", "0"]
+        },
+        "holders": {
+          "0xb9e62cb9b4ce8ec13c886fae67369da417ee2714": {
+            "principal": "21352309956873",
+            "balanceOf": "25903214541276",
+            "borrowBalanceOf": "0"
+          }
+        }
+      },
+      "idle": {
+        "number": 26616100,
+        "hash": "0xb2256f4bd523a3826b9c546be510789ed76ec2220c7f001c1876c2e272e314b9",
+        "parent": "0xe2ca5fdfd496f4e7eca149605ba2599a3772c1da5623fd5d37d1164f9f22c30e",
+        "timestamp": 1797101903,
+        "transactions": 220,
+        "source_sha256": "3ae153afb71616479826e05d41b624578e9fdefe9722c243cd15880689681f7c",
+        "fields": {
+          "totalsBasic": ["1213134063414925", "1280916730269809", "320465012956", "1286345147069", "279837030601284", "159893650147532", "1797101891", "0"]
+        },
+        "holders": {
+          "0xb9e62cb9b4ce8ec13c886fae67369da417ee2714": {
+            "principal": "21352309956873",
+            "balanceOf": "25903214755352",
+            "borrowBalanceOf": "0"
+          }
+        }
+      }
+    },
+    {
+      "market": "comet",
+      "address": "0xc3d688b66703497daa19211eedff47f25384cdc3",
+      "runtime": {
+        "market": {
+          "bytes": 1878,
+          "sha256": "882d25cd6d729bac78ed7e63b0f05e2a476394850343864e2dab53a7ecc9812a"
+        },
+        "implementation": {
+          "address": "0x0b07565a8ef48170e15918b251ebd95109b23255",
+          "bytes": 18599,
+          "sha256": "c0e132e106da8ce886e1652c98d0fcc99f51b3617acf8edf4eeeab9d7f66cb51"
+        }
+      },
+      "file": "eth-26616819-tx47.pb",
+      "tx_index": 47,
+      "tx_hash": "0x0583d6418ce64bdbcb30a50aba1c212a80a813fe65ef877149f33a415f40cf2a",
+      "fixture_sha256": "2352360ceb562619d2b4189446d406607c2eca5d13c5cc14cb26dc7f24b7d2de",
+      "immutables": {
+        "supplyKink": "900000000000000000",
+        "supplyPerSecondInterestRateSlopeLow": "1141552511",
+        "supplyPerSecondInterestRateSlopeHigh": "101344495180",
+        "supplyPerSecondInterestRateBase": "0",
+        "borrowKink": "900000000000000000",
+        "borrowPerSecondInterestRateSlopeLow": "880834601",
+        "borrowPerSecondInterestRateSlopeHigh": "114155251141",
+        "borrowPerSecondInterestRateBase": "475646879",
+        "baseScale": "1000000",
+        "baseIndexScale": "1000000000000000",
+        "factorScale": "1000000000000000000",
+        "baseToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+      },
+      "before": {
+        "number": 26616818,
+        "hash": "0xbf0ab2199ec1bddf5c319da0b10da8c4026cac0a686089b3c6bf9cec928b5b83",
+        "parent": "0x19f67b5b5da6099565284d50449b188e15ddcbd49843a461c972bd6d16c6509a",
+        "timestamp": 1797110543,
+        "transactions": 208,
+        "source_sha256": "f76b7f74b75b0fa6251ce96f479c8b2db11a26042a4a9977623922990d5e7c3b",
+        "fields": {
+          "totalsBasic": ["1213139868831776", "1280925693266033", "320465012956", "1286345147069", "279837030601284", "159920034195075", "1797108839", "0"]
+        },
+        "holders": {
+          "0x726e3244e2a73405ce13d82862d81e1c5dd0004e": {
+            "principal": "0",
+            "balanceOf": "0",
+            "borrowBalanceOf": "0"
+          },
+          "0x27f2f159fe990ba83d57f39fd69661764bebf37a": {
+            "principal": "5580866489653",
+            "balanceOf": "6770379587960",
+            "borrowBalanceOf": "0"
+          }
+        }
+      },
+      "active": {
+        "number": 26616819,
+        "hash": "0x9d1899167e1f1b64ee17d172be63330a2757c231d8349c098f1c8db645e032df",
+        "parent": "0xbf0ab2199ec1bddf5c319da0b10da8c4026cac0a686089b3c6bf9cec928b5b83",
+        "timestamp": 1797110555,
+        "transactions": 211,
+        "source_sha256": "078711d21cb3f881dbf2242c9c50efdcae318be37dd9362f054c166cbb7a1efc",
+        "fields": {
+          "totalsBasic": ["1213141302784403", "1280927907048824", "320465012956", "1286345147069", "279842182681562", "159920034195075", "1797110555", "0"]
+        },
+        "holders": {
+          "0x726e3244e2a73405ce13d82862d81e1c5dd0004e": {
+            "principal": "0",
+            "balanceOf": "0",
+            "borrowBalanceOf": "0"
+          },
+          "0x27f2f159fe990ba83d57f39fd69661764bebf37a": {
+            "principal": "5586018569931",
+            "balanceOf": "6776629845303",
+            "borrowBalanceOf": "0"
+          }
+        }
+      },
+      "idle": {
+        "number": 26616820,
+        "hash": "0x46130d5d633b221e6d182d5295a2c63f2bf448bcc75da5230c305a47a32ce303",
+        "parent": "0x9d1899167e1f1b64ee17d172be63330a2757c231d8349c098f1c8db645e032df",
+        "timestamp": 1797110567,
+        "transactions": 219,
+        "source_sha256": "ef18903783b77be2e5332aa0b56f289f48e59f6803a739155ca3447cefec9409",
+        "fields": {
+          "totalsBasic": ["1213141302784403", "1280927907048824", "320465012956", "1286345147069", "279842182681562", "159920034195075", "1797110555", "0"]
+        },
+        "holders": {
+          "0x726e3244e2a73405ce13d82862d81e1c5dd0004e": {
+            "principal": "0",
+            "balanceOf": "0",
+            "borrowBalanceOf": "0"
+          },
+          "0x27f2f159fe990ba83d57f39fd69661764bebf37a": {
+            "principal": "5586018569931",
+            "balanceOf": "6776629901317",
+            "borrowBalanceOf": "0"
+          }
+        }
+      }
+    },
+    {
+      "market": "comet",
+      "address": "0xc3d688b66703497daa19211eedff47f25384cdc3",
+      "runtime": {
+        "market": {
+          "bytes": 1878,
+          "sha256": "882d25cd6d729bac78ed7e63b0f05e2a476394850343864e2dab53a7ecc9812a"
+        },
+        "implementation": {
+          "address": "0x0b07565a8ef48170e15918b251ebd95109b23255",
+          "bytes": 18599,
+          "sha256": "c0e132e106da8ce886e1652c98d0fcc99f51b3617acf8edf4eeeab9d7f66cb51"
+        }
+      },
+      "file": "eth-26617026-tx157.pb",
+      "tx_index": 157,
+      "tx_hash": "0x43b24b9c0223052f60eb6eaa8e890daaa807b8136a370a0dc549beaddd44cdd1",
+      "fixture_sha256": "7ea58f4fbabbe8a913ad907f1af57139dc1904cbcadcf8cd0d0d1b2c72eed92d",
+      "immutables": {
+        "supplyKink": "900000000000000000",
+        "supplyPerSecondInterestRateSlopeLow": "1141552511",
+        "supplyPerSecondInterestRateSlopeHigh": "101344495180",
+        "supplyPerSecondInterestRateBase": "0",
+        "borrowKink": "900000000000000000",
+        "borrowPerSecondInterestRateSlopeLow": "880834601",
+        "borrowPerSecondInterestRateSlopeHigh": "114155251141",
+        "borrowPerSecondInterestRateBase": "475646879",
+        "baseScale": "1000000",
+        "baseIndexScale": "1000000000000000",
+        "factorScale": "1000000000000000000",
+        "baseToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+      },
+      "before": {
+        "number": 26617025,
+        "hash": "0x498d1e5175713c34845d0cd66c9dd92c1383fe4ef255220927ce801237261b4c",
+        "parent": "0x717c1f3bf0acfb78ea7dd1f2c590a41671057b8e50026f046edbd80ecd773fd8",
+        "timestamp": 1797113027,
+        "transactions": 334,
+        "source_sha256": "3f24b65817a1573caec803293a0c92a900999e3e67e05f7deb66b8681ca7f2a3",
+        "fields": {
+          "totalsBasic": ["1213143258141727", "1280930925820296", "320465012956", "1286345147069", "279842182681562", "159920034195075", "1797112895", "0"]
+        },
+        "holders": {
+          "0x5bb00f8667dd2719a27a6f98a04e47b5591caf6f": {
+            "principal": "199800701",
+            "balanceOf": "242386895",
+            "borrowBalanceOf": "0"
+          }
+        }
+      },
+      "active": {
+        "number": 26617026,
+        "hash": "0x023974b55ef0f0b62240af9c572b43d2aef0cd694e65e7a7a0bcac08e164150e",
+        "parent": "0x498d1e5175713c34845d0cd66c9dd92c1383fe4ef255220927ce801237261b4c",
+        "timestamp": 1797113039,
+        "transactions": 197,
+        "source_sha256": "117878c13a7e672bb9ac681e205c6d9b788228d6e353434e879f2e343979a027",
+        "fields": {
+          "totalsBasic": ["1213143378471692", "1280931111591359", "320465012956", "1286345147069", "279842201033161", "159920034195075", "1797113039", "0"]
+        },
+        "holders": {
+          "0x5bb00f8667dd2719a27a6f98a04e47b5591caf6f": {
+            "principal": "218152300",
+            "balanceOf": "264650018",
+            "borrowBalanceOf": "0"
+          }
+        }
+      },
+      "idle": {
+        "number": 26617027,
+        "hash": "0x2ec68b667925135237640495ff29c67377694f309b397624f42cb228f4d26def",
+        "parent": "0x023974b55ef0f0b62240af9c572b43d2aef0cd694e65e7a7a0bcac08e164150e",
+        "timestamp": 1797113051,
+        "transactions": 208,
+        "source_sha256": "fcec56d31563bdc5521152f8fac0d2b99ce352c57f4379e2e8efed2b63f13617",
+        "fields": {
+          "totalsBasic": ["1213143378471692", "1280931111591359", "320465012956", "1286345147069", "279842201033161", "159920034195075", "1797113039", "0"]
+        },
+        "holders": {
+          "0x5bb00f8667dd2719a27a6f98a04e47b5591caf6f": {
+            "principal": "218152300",
+            "balanceOf": "264650020",
+            "borrowBalanceOf": "0"
+          }
+        }
+      }
+    }
+  ]
+}

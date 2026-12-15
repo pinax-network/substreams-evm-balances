@@ -365,17 +365,17 @@ package's noop over that range passes (owner, 2026-10-13).
 
 ## Other packages
 
-None has a committed spkg or a recorded module hash for its current build,
-and none is qualified at that build. Every package moved to substreams 0.8.0
-on 2026-10-05, so the dated live evidence below covers earlier builds only;
-each README states what its evidence covers.
+The companion maps have no committed spkg or production deployment.
+The [lending replay](lending-replay.md) records bounded comparisons against
+archive results using the current maps. Earlier live evidence predates the
+2026-10-05 move to substreams 0.8.0 and describes those earlier builds only.
 
 | Package | Version | Default network | Evidence |
 | --- | --- | --- | --- |
-| `aave/balance-state` | v0.2.0 | `bsc` | [live, 2026-09-22](../aave/balance-state/README.md#live-qualification-bsc-2026-09-22) |
+| `aave/balance-state` | v0.2.0 | `bsc` | [BSC archive and replay](../aave/balance-state/README.md#bsc-archive-checks-and-offline-replay-2026-12-15), [live, 2026-09-22](../aave/balance-state/README.md#live-qualification-bsc-2026-09-22) |
 | `erc4626/balance-state` | v0.2.0 | `bsc` | [live static aToken, 2026-09-23](../erc4626/balance-state/README.md#live-qualification-bsc-static-atoken-2026-09-23) |
-| `compound-v2/balance-state` | v0.2.0 | `mainnet` | synthetic tests and compiled layouts ([README](../compound-v2/balance-state/README.md)) |
-| `compound-v3/balance-state` | v0.2.0 | `mainnet` | synthetic tests and compiled layouts ([README](../compound-v3/balance-state/README.md)) |
+| `compound-v2/balance-state` | v0.2.0 | `mainnet` | [cETH and cUSDC replay](../compound-v2/balance-state/README.md#ethereum-replay) |
+| `compound-v3/balance-state` | v0.2.0 | `mainnet` | [USDC Comet replay](../compound-v3/balance-state/README.md#ethereum-replay) |
 | `lido/balance-state` | v0.2.0 | `mainnet` | synthetic tests and compiled layouts ([README](../lido/balance-state/README.md)) |
 
 `dex/pool-state` and `erc20/events` moved with their history to
