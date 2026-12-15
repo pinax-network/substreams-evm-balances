@@ -21,6 +21,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "aave-governance-balances"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "buffa",
+ "evm-persist",
+ "hex",
+ "proto",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "substreams",
+ "substreams-ethereum",
+ "tiny-keccak",
+]
+
+[[package]]
 name = "anyhow"
 version = "1.0.101"
 source = "registry+https://github.com/rust-lang/crates.io-index"

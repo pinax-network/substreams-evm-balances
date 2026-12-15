@@ -1,0 +1,129 @@
+{
+  "source": "Saved final sf.ethereum.type.v2.Block captures with Extended traces from the December 2026 four-network balance audit. source_block_sha256 hashes each original block payload.",
+  "extraction": "Only unselected transaction_traces (field 10) were removed. Original wire bytes and order are preserved. The new slices keep every AAVE transaction. The shared v078 slice keeps only the sender's transaction. File paths are relative to this directory.",
+  "archive": "Saved Ethereum balanceOf results at each block and its parent on December 15, 2026. Amounts are base units. Recipient controls cover transfers from the named holder only. Runtime hashes cover eth_getCode at the six listed heights.",
+  "network": "eth",
+  "token": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+  "runtime": {
+    "blocks": [
+      26610418,
+      26610419,
+      26617604,
+      26617605,
+      26617606,
+      26617607
+    ],
+    "runtime_sha256": "a6399a3c59bc187d50c6fe611bd8767f7058e3a516399c64141a5cb3c61ff676",
+    "eip1967_implementation": "0x5d4aa78b08bc7c530e21bf7447988b1be7991322",
+    "implementation_sha256": "eca205b9d4e859f3e403f59b84689111be3420876a38206a9901e6b78abf71f6"
+  },
+  "cases": [
+    {
+      "file": "eth-26610419-delegation.pb",
+      "block": 26610419,
+      "block_hash": "0x2acb2a630783e8bc170219972c1ef941da65007e87c1499b7b080892f81c2963",
+      "parent_hash": "0xb09ce2ee5c9f3e249f321024114eab97542bbc781a2995791fd881cb559028a7",
+      "source_block_sha256": "efdc6a66b5a9aecc62bf893beb09bf85e7ebe71b6f728055f888b2f40a0e029d",
+      "fixture_sha256": "ec9f6fc1f0b0c90ce1bb10f1bf575d88ef593b46545a95b645c4af59f560c692",
+      "transactions": [
+        {
+          "index": 153,
+          "hash": "0x554168ea95ad0e2ec24a4327d5fe3fbcb8dec9885c61ddaf3730cc92de983d67",
+          "tx_sha256": "e67353de3c0261019b5735ef32b98219dc11797a344436a06f0398076b11b9be"
+        },
+        {
+          "index": 168,
+          "hash": "0x2f48a7720af6af893bc9b9f324bae8725215a3558d4571b22244ca9663d310a2",
+          "tx_sha256": "89daadfd4a2fe69ea6972389ca6aaf63257e26171e0fd55e72626da7511a16ad"
+        },
+        {
+          "index": 169,
+          "hash": "0x68917a420b1ac7802dc84d76cabcf34957b60e21ce62999ca9b866951e71a10b",
+          "tx_sha256": "f2de404d70d4956e4ce934c85036d47846f9132dfcdab711c40c1be309ca1cd9"
+        }
+      ],
+      "omitted_aave_transactions": [],
+      "holder": "0x25f2226b597e8f9514b3f68f00f494cf4f286491",
+      "archive_parent": "553919735686153335109721",
+      "archive_close": "553919112250144195997321",
+      "recipients": [
+        {
+          "holder": "0x8cd6437feaeb1a3a0cd65a16de2ad26bff1f5e43",
+          "archive_parent": "327616082193443510000",
+          "archive_close": "328233346415286460000"
+        },
+        {
+          "holder": "0xb52aa4cd35458ed143a758b3e1495ab9f6c4d8e6",
+          "archive_parent": "3276354475208706300",
+          "archive_close": "3282526262504868700"
+        }
+      ]
+    },
+    {
+      "file": "../../../../erc20/balances/tests/fixtures/v078/eth-26617605-delegation.pb",
+      "block": 26617605,
+      "block_hash": "0x31c6d5ab80b653374952d4caadb4febd046317bcc634634c4a9053657b7b58e2",
+      "parent_hash": "0xedec558c374a0837b6095f586271e2cbae011bd8b179ba0aff46b9b7cf7ea47f",
+      "source_block_sha256": "189308b64f3dd132076f7ebd9908a1353b2e56d00ba9bc3b24f0fbc7f08fce6a",
+      "fixture_sha256": "96040e77c6cf4747606b68bf6da6562e836774e7b5b066a3e44556e23c2b645c",
+      "transactions": [
+        {
+          "index": 263,
+          "hash": "0x40400b5c72a35049f509690a9dc6ff47be65997c1db382a34f93808e0f79253a",
+          "tx_sha256": "cd586b7a413b8a89f3f69a5f0606feb3634820b620066775827011cbc58b9edf"
+        }
+      ],
+      "omitted_aave_transactions": [
+        118,
+        121,
+        122,
+        123,
+        126,
+        127,
+        215,
+        220
+      ],
+      "holder": "0x25f2226b597e8f9514b3f68f00f494cf4f286491",
+      "archive_parent": "553756091827429422487081",
+      "archive_close": "553755474303855409037081",
+      "recipients": [
+        {
+          "holder": "0x8cd6437feaeb1a3a0cd65a16de2ad26bff1f5e43",
+          "archive_parent": "328233346415286460000",
+          "archive_close": "328850869989299910000"
+        }
+      ]
+    },
+    {
+      "file": "eth-26617607-delegation.pb",
+      "block": 26617607,
+      "block_hash": "0xebff56fc3e64021cf6ea980d618ef4510efd812c058aeb9e2e3ced86d7c06591",
+      "parent_hash": "0xc363e6cf856f0f6d69d1363fc81ea87a1e91a8d0a24b6f049a3245c968cd5b7f",
+      "source_block_sha256": "81ebccb032a57a5a0c7113a06f27ef66450cc5cd645620b6e5b0a4d6d6cfff54",
+      "fixture_sha256": "674eb70c1348e88fdd89381a1bcb4d3a9a260cbae74fd80bd01768e573a5c317",
+      "transactions": [
+        {
+          "index": 81,
+          "hash": "0xbee56398f236601190d12b260b71401ba9a7d2dbc11befeff6704898acec8e29",
+          "tx_sha256": "94314865a8fd3709256850df76a683b9477f9af7d13d23da6710f8fb3dde27a0"
+        },
+        {
+          "index": 142,
+          "hash": "0x1835f908cf4c8f43bc08462952027112082c6b12882e452d8c8d2f6ce89c8afd",
+          "tx_sha256": "8750ffe09975bd162f232a60ddeb54678ca2a06672592399e8f125c07e84ed6b"
+        }
+      ],
+      "omitted_aave_transactions": [],
+      "holder": "0x25f2226b597e8f9514b3f68f00f494cf4f286491",
+      "archive_parent": "553755474303855409037081",
+      "archive_close": "553755468127761897932781",
+      "recipients": [
+        {
+          "holder": "0xb52aa4cd35458ed143a758b3e1495ab9f6c4d8e6",
+          "archive_parent": "3282526262504868700",
+          "archive_close": "3288702356015973000"
+        }
+      ]
+    }
+  ]
+}

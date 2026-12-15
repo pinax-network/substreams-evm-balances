@@ -56,6 +56,8 @@ jobs:
       NATIVE_SCHEMA_SHA256: c12a8613befe757a4fb7678d0e466d10384825ebd58be783b401f63187562e57
       ERC20_SCHEMA_SHA256: 5ede93d93f52201dd65dc538765b61b69ea278b14b346f311eb26cffdfc80ed6
       PACKAGES: native/balances erc20/balances
+      # Map-only artifact for offline replay. No sink, schema or release tag.
+      MAP_PACKAGES: aave/governance-balances
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Rust toolchain
@@ -74,12 +76,13 @@ jobs:
         run: |
           make -C native/balances build schema
           make -C erc20/balances build schema
+          make -C aave/governance-balances build
       - name: Pack
         run: |
           substreams --version
           mkdir dist
-          for p in $PACKAGES; do substreams pack "$p/substreams.yaml" -o "dist/{spkgDefaultName}"; done
-          cp target/wasm32-unknown-unknown/release/{native_balances,erc20_balances}.wasm dist/
+          for p in $PACKAGES $MAP_PACKAGES; do substreams pack "$p/substreams.yaml" -o "dist/{spkgDefaultName}"; done
+          cp target/wasm32-unknown-unknown/release/{native_balances,erc20_balances,aave_governance_balances}.wasm dist/
           (cd dist && sha256sum *.wasm > WASM.sha256)
       - name: Summary
         run: |
@@ -88,7 +91,7 @@ jobs:
             echo
             echo '| Package | Module | Hash |'
             echo '| --- | --- | --- |'
-            for p in $PACKAGES; do
+            for p in $PACKAGES $MAP_PACKAGES; do
               substreams info "$p/substreams.yaml" | awk -v p="$p" '/^Name:/ {n = $2} /^Hash:/ {print "| " p " | " n " | `" $2 "` |"}'
             done
             echo

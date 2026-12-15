@@ -62,6 +62,9 @@ state is in [docs/handoff.md](docs/handoff.md), and the plan in the
 
 ## Also in this repository
 
+- [AAVE governance balances](aave/governance-balances/) decodes the Ethereum
+  token's packed holder word into `evm.balances.v1.Events`. This standalone
+  map requires explicit block windows and is disabled by default.
 - Protocol balance-state packages for Aave, Compound v2 and III, Lido and
   ERC-4626 vaults (`*/balance-state`). They emit the companion
   `evm.balance_state.v1` ([contract](docs/balance-state-contract.md)) and are
