@@ -4,12 +4,9 @@ use super::{eth, Address, Word, AAVE};
 use anyhow::{bail, ensure, Context, Result};
 use std::collections::{BTreeMap, BTreeSet};
 use substreams::scalar::BigInt;
+use substreams_abis::standard::erc20::{events, functions};
+use substreams_ethereum::{Event, Function};
 use tiny_keccak::{Hasher, Keccak};
-
-const TRANSFER: [u8; 4] = [0xa9, 0x05, 0x9c, 0xbb];
-const TRANSFER_FROM: [u8; 4] = [0x23, 0xb8, 0x72, 0xdd];
-const APPROVE: [u8; 4] = [0x09, 0x5e, 0xa7, 0xb3];
-const BALANCE_OF: [u8; 4] = [0x70, 0xa0, 0x82, 0x31];
 
 fn keccak(bytes: &[u8]) -> Word {
     let mut hash = Keccak::v256();
@@ -31,9 +28,20 @@ fn mapping(call: &eth::Call, owner: Address, slot: Word) -> Result<Word> {
     Ok(key)
 }
 
-fn address(bytes: &[u8]) -> Result<Address> {
-    ensure!(bytes.len() == 32 && bytes[..12] == [0; 12], "bad address padding");
-    Ok(bytes[12..].try_into()?)
+// The generated bindings read the fields present. Round-trip each call to
+// reject trailing data and nonzero address padding as well.
+fn canonical<T: Function>(call: &eth::Call) -> Result<T> {
+    let decoded = T::decode(call).map_err(anyhow::Error::msg)?;
+    ensure!(decoded.encode() == call.input, "noncanonical AAVE calldata");
+    Ok(decoded)
+}
+
+fn event<T: Event>(log: &eth::Log) -> Result<T> {
+    ensure!(
+        log.address == AAVE && T::match_log(log) && log.topics.iter().skip(1).all(|t| t.len() == 32 && t[..12] == [0; 12]),
+        "invalid AAVE event"
+    );
+    T::decode(log).map_err(anyhow::Error::msg)
 }
 
 // AaveTokenV3 stores 104 balance bits below two 72-bit power fields
@@ -44,21 +52,13 @@ fn balance(word: &Word) -> u128 {
     u128::from_be_bytes(bytes)
 }
 
-fn amount(bytes: &[u8]) -> Result<u128> {
-    let word: Word = bytes.try_into()?;
-    ensure!(word[..19] == [0; 19], "AAVE amount exceeds 104 bits");
-    Ok(balance(&word))
-}
-
-fn event(log: &eth::Log, signature: &[u8], from: Address, to: Address, data: &[u8]) -> Result<()> {
-    let [topic, first, second] = log.topics.as_slice() else {
-        bail!("invalid AAVE event topics")
-    };
-    ensure!(
-        log.address == AAVE && *topic == keccak(signature) && address(first)? == from && address(second)? == to && log.data == data,
-        "AAVE event mismatch"
-    );
-    Ok(())
+// Only call this on ABI-decoded unsigned amounts. Allowances retain all 256 bits.
+fn amount(value: &BigInt) -> Result<u128> {
+    ensure!(value.bits() <= 104, "AAVE amount exceeds 104 bits");
+    let (_, bytes) = value.to_bytes_be();
+    let mut word = [0; 16];
+    word[16 - bytes.len()..].copy_from_slice(&bytes);
+    Ok(u128::from_be_bytes(word))
 }
 
 #[derive(Default)]
@@ -98,7 +98,11 @@ impl Ledger {
         slot[31] = 1;
         let key = mapping(call, spender, mapping(call, owner, slot)?)?;
         let (before, after) = self.write(change, key)?;
-        event(log, b"Approval(address,address,uint256)", owner, spender, &after)?;
+        let approval: events::Approval = event(log)?;
+        ensure!(
+            approval.owner == owner && approval.spender == spender && approval.value == BigInt::from_unsigned_bytes_be(&after),
+            "AAVE Approval mismatch"
+        );
         ensure!(
             call.begin_ordinal < change.ordinal && change.ordinal < log.ordinal && log.ordinal < call.end_ordinal,
             "unordered Approval"
@@ -107,13 +111,14 @@ impl Ledger {
     }
 
     pub(super) fn apply(&mut self, proxy: &eth::Call, call: &eth::Call) -> Result<()> {
-        let (method, args) = call.input.split_at_checked(4).context("missing AAVE selector")?;
         let writes = call.storage_changes.as_slice();
         let logs = call.logs.as_slice();
-        if method == BALANCE_OF {
+        ensure!(call.return_data.len() == 32, "invalid AAVE return length");
+        if functions::BalanceOf::match_call(call) {
             ensure!(writes.is_empty() && logs.is_empty(), "balanceOf with effects");
-            let owner = address(args)?;
-            let value = amount(&call.return_data)?;
+            let read: functions::BalanceOf = canonical(call)?;
+            let owner = read.account.as_slice().try_into()?;
+            let value = amount(&functions::BalanceOf::output_call(call).map_err(anyhow::Error::msg)?)?;
             ensure!(
                 self.observed.insert(owner, value).is_none_or(|previous| previous == value),
                 "contradictory AAVE balance read"
@@ -121,37 +126,44 @@ impl Ledger {
             return Ok(());
         }
         let caller: Address = proxy.caller.as_slice().try_into()?;
-        let mut yes = [0; 32];
-        yes[31] = 1;
-        ensure!(
-            proxy.call_type == eth::CallType::Call && caller != [0; 20] && call.return_data == yes,
-            "unsuccessful AAVE call"
-        );
-        let (from, args) = if method == TRANSFER_FROM {
-            let (owner, args) = args.split_at_checked(32).context("missing transferFrom owner")?;
-            (address(owner)?, args)
-        } else {
-            ensure!(method == APPROVE || method == TRANSFER, "unreviewed AAVE operation");
-            (caller, args)
-        };
-        let (to, value) = args.split_at_checked(32).context("missing recipient")?;
-        let to = address(to)?;
-        ensure!(from != [0; 20] && to != [0; 20] && value.len() == 32, "invalid AAVE arguments");
-        if method == APPROVE {
+        ensure!(proxy.call_type == eth::CallType::Call && caller != [0; 20], "invalid AAVE caller");
+        if functions::Approve::match_call(call) {
+            let args: functions::Approve = canonical(call)?;
+            let spender: Address = args.spender.as_slice().try_into()?;
+            ensure!(
+                spender != [0; 20] && functions::Approve::output_call(call).map_err(anyhow::Error::msg)?,
+                "invalid approve"
+            );
             let ([write], [approval]) = (writes, logs) else {
                 bail!("unexplained approve effects")
             };
-            let (_, after) = self.allowance(call, write, approval, from, to)?;
-            ensure!(after == value, "approve amount mismatch");
+            let (_, after) = self.allowance(call, write, approval, caller, spender)?;
+            ensure!(BigInt::from_unsigned_bytes_be(&after) == args.amount, "approve amount mismatch");
             return Ok(());
         }
-        let delta = amount(value)? as i128;
+        let delegated = functions::TransferFrom::match_call(call);
+        let (from, to, value, success) = if delegated {
+            let args: functions::TransferFrom = canonical(call)?;
+            (
+                args.from.as_slice().try_into()?,
+                args.to,
+                args.amount,
+                functions::TransferFrom::output_call(call),
+            )
+        } else {
+            ensure!(functions::Transfer::match_call(call), "unreviewed AAVE operation");
+            let args: functions::Transfer = canonical(call)?;
+            (caller, args.to, args.amount, functions::Transfer::output_call(call))
+        };
+        let to: Address = to.as_slice().try_into()?;
+        ensure!(from != [0; 20] && to != [0; 20] && success.map_err(anyhow::Error::msg)?, "invalid transfer");
+        let delta = amount(&value)? as i128;
         let (debit, credit, transfer, start) = match (writes, logs) {
             ([debit, credit], [transfer]) => (debit, credit, transfer, call.begin_ordinal),
-            ([allowance, debit, credit], [approval, transfer]) if method == TRANSFER_FROM => {
+            ([allowance, debit, credit], [approval, transfer]) if delegated => {
                 let (before, after) = self.allowance(call, allowance, approval, from, caller)?;
                 let spent = BigInt::from_unsigned_bytes_be(&before) - BigInt::from_unsigned_bytes_be(&after);
-                ensure!(spent == BigInt::from_unsigned_bytes_be(value), "unexpected allowance debit");
+                ensure!(spent == value, "unexpected allowance debit");
                 (debit, credit, transfer, approval.ordinal)
             }
             _ => bail!("unexplained AAVE transfer effects"),
@@ -160,7 +172,8 @@ impl Ledger {
             start < debit.ordinal && debit.ordinal < credit.ordinal && credit.ordinal < transfer.ordinal && transfer.ordinal < call.end_ordinal,
             "unordered AAVE transfer"
         );
-        event(transfer, b"Transfer(address,address,uint256)", from, to, value)?;
+        let event: events::Transfer = event(transfer)?;
+        ensure!(event.from == from && event.to == to && event.value == value, "AAVE Transfer mismatch");
         self.holder(call, debit, from, -delta)?;
         self.holder(call, credit, to, delta)
     }
@@ -178,12 +191,12 @@ mod tests {
     fn only_the_low_104_bits_belong_to_the_holder() {
         let mut packed = [0xff; 32];
         assert_eq!(balance(&packed), (1u128 << 104) - 1);
-        assert!(amount(&packed).is_err());
+        assert!(amount(&BigInt::from_unsigned_bytes_be(&packed)).is_err());
         packed[19..].fill(0);
         assert_eq!(balance(&packed), 0);
         packed[19] = 0x80;
         assert_eq!(balance(&packed), 1u128 << 103);
         packed[..19].fill(0);
-        assert_eq!(amount(&packed).unwrap(), 1u128 << 103);
+        assert_eq!(amount(&BigInt::from_unsigned_bytes_be(&packed)).unwrap(), 1u128 << 103);
     }
 }

@@ -11,6 +11,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 anyhow = "1"
 substreams.workspace = true
+substreams-abis = "2.0.0"
 substreams-ethereum.workspace = true
 proto = { path = "../../proto", default-features = false }
 evm-persist = { path = "../../common/persist" }

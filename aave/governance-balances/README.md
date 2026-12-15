@@ -32,6 +32,12 @@ transaction indices, receipt gas totals and AAVE events against the receipts.
 
 ## What the decoder verifies
 
+The map uses the generated `substreams_abis::standard::erc20` bindings
+for `transfer`, `transferFrom`, `approve`, `balanceOf`, `Transfer` and
+`Approval`. It checks canonical calldata, return lengths and indexed address
+padding in addition to decoding. Only the local map interprets storage.
+The token named `tokens::erc20::aave` in version 2.0.0 is a bridge contract.
+
 | Ethereum binding | Address |
 | --- | --- |
 | AAVE proxy | `0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9` |

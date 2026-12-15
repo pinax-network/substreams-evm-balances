@@ -227,6 +227,38 @@ fn call_logs_and_calldata_must_agree_with_storage() {
 }
 
 #[test]
+fn generated_decoders_still_require_canonical_abi_words() {
+    // Matching proxy and implementation bytes are insufficient. A decoder
+    // can read the correct address or amount while ignoring malformed bytes.
+    for edit in [
+        (|c: &mut Call| c.input.push(0)) as fn(&mut Call),
+        |c| c.input[4] = 1,
+        |c| c.input[36] = 1,
+        |c| c.input.truncate(99),
+        |c| c.return_data.push(0),
+        |c| c.return_data[31] = 2,
+        |c| c.return_data[0] = 1,
+    ] {
+        reject(|b| {
+            for c in &mut b.transaction_traces[0].calls[2..4] {
+                edit(c);
+            }
+        });
+    }
+    // Mutate the receipt as well so the ABI guards alone must catch this.
+    for i in 0..2 {
+        let mut block = single();
+        let log = &mut frame(&mut block).logs[i];
+        log.topics[1][0] = 1;
+        let corrupt = log.clone();
+        let receipt = block.transaction_traces[0].receipt.as_option_mut().unwrap();
+        let matching = receipt.logs.iter_mut().find(|l| l.ordinal == corrupt.ordinal).unwrap();
+        *matching = corrupt;
+        assert!(project(&block, &parse(SAMPLE).unwrap()).unwrap_err().to_string().contains("invalid AAVE event"));
+    }
+}
+
+#[test]
 fn a_packed_holder_can_close_at_zero() {
     let mut b = single();
     let c = frame(&mut b);
