@@ -107,6 +107,10 @@
 //! from its namespace (see `b20`). Without any eligible direct vote, one
 //! isolated transfer may instead prove both sides with checkpoint appends
 //! or packed words and keyed reads (see `paired`).
+//! Since v0.7.8 two further shapes can prove a single holder's value. An
+//! indexed supply burn needs a keyed zero read after the payout (`supply`).
+//! A dividend tracker mint needs two agreeing mappings and an explicit
+//! closing amount (`consensus`). Neither rule elects a base for other rows.
 //!
 //! Inference never fails a block: any detected doubt drops that contract's
 //! inferred rows for the block. Holders without a write or such a read stay
@@ -114,8 +118,10 @@
 //! 64-byte preimages; longer recorded preimages are never decoded.
 mod b20;
 mod bor;
+mod consensus;
 mod packed;
 mod paired;
+mod supply;
 
 use crate::{eth, hash, persist};
 use bor::Seq;
@@ -1670,17 +1676,46 @@ pub(crate) fn rows(block: &eth::Block, resolved: &eth::Block, block_len: usize) 
     }
     let nobody = Names::default();
     let unread = Reads::default();
+    // Captured transaction slices retain the source index, which need not
+    // equal the position. Only the two single-transaction proofs need this
+    // lookup. Never search the whole block once per contract.
+    let indexed = block.transaction_traces.windows(2).all(|p| p[0].index < p[1].index);
+    let mut ordered_calls = BTreeMap::new();
     // A contract has tallies only if a nonzero `Transfer` moved a holder or,
     // in a block without one, a backed frame voted.
     for (token, t) in tallies.iter().filter(|(token, _)| !doubt.contains(*token)) {
         let token_reads = reads.get(token).unwrap_or(&unread);
         let names = named.get(token).unwrap_or(&nobody);
-        let balances = if t.values().any(|vote| !vote.nested && vote.exact > 0) {
-            decide(token, t, &writes[token], token_reads, &candidates[token], names, &framed)
+        let ws = &writes[token];
+        let direct = t.values().any(|vote| !vote.nested && vote.exact > 0);
+        let balances = if direct {
+            decide(token, t, ws, token_reads, &candidates[token], names, &framed)
         } else {
-            paired::balances(block.number, token, t, &writes[token], token_reads, names, &flows)
-                .filter(|rows| rows.keys().all(|h| candidates[token].contains(h)))
-        };
+            paired::balances(block.number, token, t, ws, token_reads, names, &flows)
+        }
+        .or_else(|| {
+            let (false, index, _) = ws.first()?.frame else { return None };
+            if !indexed || ws.iter().any(|w| w.frame.0 || w.frame.1 != index || w.seq.1 != 0) {
+                return None;
+            }
+            let pos = block.transaction_traces.binary_search_by_key(&index, |tx| tx.index).ok()?;
+            let tx = &block.transaction_traces[pos];
+            // The proofs below binary-search calls by index and ordinal.
+            // Validate both orders once per transaction, even if several
+            // tokens in it need a fallback.
+            if !*ordered_calls
+                .entry(index)
+                .or_insert_with(|| tx.calls.windows(2).all(|p| p[0].index < p[1].index && p[0].begin_ordinal < p[1].begin_ordinal))
+            {
+                return None;
+            }
+            if direct {
+                consensus::balances(tx, token, t, ws, token_reads, names, &flows)
+            } else {
+                supply::balances(tx, token, t, ws, token_reads, names, &flows)
+            }
+        })
+        .filter(|rows| rows.keys().all(|h| candidates[token].contains(h)));
         if let Some(mut values) = balances {
             // A balance word at or above 2^128 holds another field next to the
             // balance (a packed timestamp, AaveTokenV3's delegation state,

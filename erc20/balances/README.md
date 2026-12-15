@@ -105,7 +105,9 @@ longer recorded preimages are never decoded. Per block and per contract
    `Issue`/`Redeem` never vote: a deprecated TetherToken still issues to its
    owner once its `balanceOf` forwards to the upgraded contract.
 3. **Base**: the mapping every keyed `balanceOf` reads, if it has exact votes;
-   otherwise the mapping with the most exact votes, and a tie infers nothing.
+   otherwise the mapping with the most exact votes. A tie never elects a
+   mapping. One [dividend mint](#single-holder-proofs-since-v078) can still
+   prove the holder's closing amount.
    A traced `balanceOf` is keyed when its storage context recorded the
    preimage of the holder's key under a base; see
    [producer releases](#producer-releases).
@@ -146,8 +148,9 @@ longer recorded preimages are never decoded. Per block and per contract
    call out, or, in a non-reverted frame, returning the holder's stored word
    at its ordinal. The word is then a scaled balance that `balanceOf`
    converts, such as the shares of Liquorice's lending-pool tokens
-   ([computed balances](#limits)). Scaled reads play no other part: they
-   never choose the base, vouch, supply a value or veto otherwise. On the 131
+   ([computed balances](#limits)). Scaled reads never choose the base or
+   supply the output value. Since v0.7.8 they also corroborate a
+   [complete supply exit](#single-holder-proofs-since-v078). On the 131
    saved blocks this removes exactly two rows, the share words of Liquorice's
    LLCUSDC and LDWETH at Ethereum block 25,852,210, which v0.7.3 emitted at
    about 1000 times the RPC era's `balanceOf`. Since v0.7.4 a holder whose net
@@ -240,9 +243,44 @@ unchanged and added 49 Base and 10 Ethereum observations. The saved archive
 sample confirmed 20 of the 59 previously omitted changes (12 Base, eight
 Ethereum) plus two parent values. The other 37 additions matched independently
 derived Base storage words. All 54 comparable in-block B-20 reads agreed.
-The remaining 39 sampled omissions include all eight sampled changes to zero.
+The 39 sampled omissions left by v0.7.7 include all eight sampled changes to zero.
 This targeted comparison does not establish population recall or live
 qualification.
+
+### Single-holder proofs since v0.7.8
+
+When the earlier rules produce no rows, two patterns can prove one
+candidate's closing balance. All the token's persisted writes must be in
+one ordered transaction. Neither pattern selects a mapping for other holders.
+
+- **Complete supply exit.** A keyed share balance advances its index and
+  clears, and total shares fall by exactly the opening shares. Multiplying
+  the shares by the old and new indices and rounding down in units of
+  10^27 must reproduce the net burn and underlying payout. Their difference
+  must equal the accrued interest. Keyed `scaledBalanceOf` reads bracket
+  the burn. A final keyed `balanceOf` must return zero after the payout,
+  with only the matching reserve income lookup at the same index. This
+  proves a zero without valuing outstanding shares or inferring debt.
+- **Dividend tracker mint.** Two separate keyed mappings must agree on
+  both opening and closing amounts. The closing amount must equal the
+  `setBalance` argument. The mint and supply increase must equal the
+  change. The remaining writes must account for the dividend correction,
+  claims and processing cursor. A setter without writes, an unexplained
+  write or a conflicting amount invalidates the corresponding proof.
+
+The [captured transactions](tests/fixtures/v078/cases.json) include a
+negative AAVE case. At Ethereum block 26,617,605 the sender's low 104 bits
+match the archive. Extracting 112 bits gives the same transfer delta and
+a different closing balance. Without a keyed sender read, this block
+cannot establish that field width. The recipient still gets its row.
+
+On the same 152 saved blocks and unseeded candidate set as v0.7.7, all
+10,443 ERC-20 observations were unchanged. The only additions were two
+Base zeros (69,216,115 and 69,216,118) and a BSC mint (139,006,283).
+[Archive checks](tests/fixtures/v078/archive.csv) at the block and parent
+confirmed all three. Of the original 39 remaining sampled omissions, 36
+remain, including six changes to zero. These counts describe the saved
+sample only.
 
 ## Producer releases
 
@@ -556,7 +594,7 @@ make -C erc20/balances build schema   # release WASM and clickhouse/schema.sql
 Committed spkgs come from CI's "Package hashes" artifact, not from a local
 `make pack` (a macOS build has other module hashes than CI's Linux build).
 Since v0.7.0 the package is `evm_balances_erc20`, with `map_events` and
-`db_out`. Its latest committed spkg is `spkg/evm-balances-erc20-v0.7.7.spkg`
+`db_out`. Its latest committed spkg is `spkg/evm-balances-erc20-v0.7.8.spkg`
 (from CI's artifact), not live-qualified. v0.7.1
 decodes the block with a 1 GiB element budget instead of buffa's 32 MiB
 default, which BSC block 43,772,003 (29.9 MB encoded) failed; it gives the
