@@ -2098,6 +2098,7 @@ fn captured_blocks_match_their_rows_and_same_block_balance_of() {
         ("v075", include_str!("fixtures/v075/cases.json"), "added_since_v074"),
         ("v076", include_str!("fixtures/v076/cases.json"), "added_since_v075"),
         ("v077", include_str!("fixtures/v077/cases.json"), "added_since_v076"),
+        ("v078", include_str!("fixtures/v078/cases.json"), "added_since_v077"),
     ];
     for (set, json, added) in sets {
         let dir = format!("{}/tests/fixtures/{set}", env!("CARGO_MANIFEST_DIR"));
@@ -2116,7 +2117,8 @@ fn captured_blocks_match_their_rows_and_same_block_balance_of() {
             let mut ours = BTreeMap::<String, BTreeMap<String, String>>::new();
             for b in run(&block).unwrap().balances {
                 let contract = format!("0x{}", hex::encode(b.contract.unwrap()));
-                ours.entry(contract).or_default().insert(format!("0x{}", hex::encode(b.address)), b.amount);
+                let old = ours.entry(contract).or_default().insert(format!("0x{}", hex::encode(b.address)), b.amount);
+                assert!(old.is_none(), "{file} duplicate balance");
             }
             assert_eq!(serde_json::json!(ours), case["rows"], "{file}");
             let row = |contract: &str, holder: &str| ours.get(contract).and_then(|t| t.get(holder)).cloned();
@@ -2128,6 +2130,14 @@ fn captured_blocks_match_their_rows_and_same_block_balance_of() {
                 }
             }
             let token = case["token"].as_str().unwrap();
+            if let Some(holder) = case["holder"].as_str() {
+                if case.get("withheld").is_some() {
+                    assert!(case[added].as_object().unwrap().is_empty(), "{file}");
+                    assert_eq!(row(token, holder), None, "{file}");
+                    continue;
+                }
+                assert_eq!(case[added][token][holder], case["archive_close"], "{file}");
+            }
             assert!(case[added][token].as_object().is_some_and(|added| !added.is_empty()), "{file}");
         }
     }

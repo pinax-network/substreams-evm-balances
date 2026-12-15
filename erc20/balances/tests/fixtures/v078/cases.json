@@ -1,0 +1,235 @@
+{
+ "source": "Saved final sf.ethereum.type.v2.Block captures with Extended traces from the December 2026 four-network balance audit. source_block_sha256 hashes each original block payload.",
+ "extraction": "Each fixture keeps one full transaction trace and all other top-level fields from the source block. Only the other transaction_traces entries (field 10) were removed. Every retained field keeps its original wire bytes and order.",
+ "rows": "All rows from each slice. The v0.7.7 map_events WASM supplies the baseline. Every fixture row has the same closing value on the complete block.",
+ "chain_values": "Subset independently checked with archive balanceOf on December 15, 2026. archive.csv includes parent values and negative controls. The withheld holder has no emitted row.",
+ "runtime": "SHA-256 of eth_getCode at each listed height, with the EIP-1967 implementation slot and code when present. The same values were observed at the parent and block. These are audit records only.",
+ "metadata": [
+  {
+   "network": "base",
+   "token": "0xf17182f6f28ded63b77a2bb774c58ade44612be4",
+   "blocks": [
+    69216114,
+    69216115
+   ],
+   "runtime_sha256": "34b47a691c3db1176139370f9a6ac2416066b5e589d74d1c46991febb50bc8d1",
+   "eip1967_implementation": "0xa65b6f9439c833991657ea525880e83be71ab54b",
+   "implementation_sha256": "fff08f98619404e94f45d0d8977c2fc066258463a642cf6ed36e4a58ba102c43"
+  },
+  {
+   "network": "base",
+   "token": "0xdf2730830c77780a11248945c342c002db73a8be",
+   "blocks": [
+    69216117,
+    69216118
+   ],
+   "runtime_sha256": "34b47a691c3db1176139370f9a6ac2416066b5e589d74d1c46991febb50bc8d1",
+   "eip1967_implementation": "0xa65b6f9439c833991657ea525880e83be71ab54b",
+   "implementation_sha256": "fff08f98619404e94f45d0d8977c2fc066258463a642cf6ed36e4a58ba102c43"
+  },
+  {
+   "network": "bsc",
+   "token": "0x76096218ea7e6e1a3c6a549c88e2928c633b5f63",
+   "blocks": [
+    139006282,
+    139006283
+   ],
+   "runtime_sha256": "0ad46e29437a6180fe4c9870e7c7e7d99a74491c295769c3b8ebc63939e2d1a2",
+   "eip1967_implementation": null,
+   "implementation_sha256": null
+  },
+  {
+   "network": "eth",
+   "token": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+   "blocks": [
+    26610418,
+    26610419,
+    26617604,
+    26617605,
+    26617606,
+    26617607
+   ],
+   "runtime_sha256": "a6399a3c59bc187d50c6fe611bd8767f7058e3a516399c64141a5cb3c61ff676",
+   "eip1967_implementation": "0x5d4aa78b08bc7c530e21bf7447988b1be7991322",
+   "implementation_sha256": "eca205b9d4e859f3e403f59b84689111be3420876a38206a9901e6b78abf71f6"
+  }
+ ],
+ "cases": [
+  {
+   "file": "base-69216115-supply.pb",
+   "network": "base",
+   "block": 69216115,
+   "block_hash": "0xe01218cab6d44070f8aa55afc4c4096a6fc3a4bd0e41e75a0034f1362a16f22f",
+   "source_block_sha256": "a74c222194605af199970d97ffacc774ba31ccc738e881c7884b76c48d60cfbe",
+   "tx_sha256": "eee725ae9fdba2bb85b29c8c0d565a5ac0d6e48a47b288018db4224c46a1771a",
+   "fixture_sha256": "9f279a24ab5549cfd9b835cf954d25b7a598dad79b6ec69236d1213f2b17a48a",
+   "token": "0xf17182f6f28ded63b77a2bb774c58ade44612be4",
+   "holder": "0xc97bd8d9010cee56b36931525b383143e5c9657b",
+   "archive_parent": "46727889626",
+   "archive_close": "0",
+   "rows": {
+    "0x4200000000000000000000000000000000000006": {
+     "0x167ad13ed086b2b26f16114a999d5f12dd240dc0": "39668424448779604438",
+     "0x9ef15597b0b900bfcee4a77204f72bd20c85d7c8": "81781649221310901212",
+     "0xc97bd8d9010cee56b36931525b383143e5c9657b": "0"
+    },
+    "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+     "0x167ad13ed086b2b26f16114a999d5f12dd240dc0": "90595642393",
+     "0xc97bd8d9010cee56b36931525b383143e5c9657b": "0",
+     "0xf17182f6f28ded63b77a2bb774c58ade44612be4": "242335262032"
+    },
+    "0xf17182f6f28ded63b77a2bb774c58ade44612be4": {
+     "0xc97bd8d9010cee56b36931525b383143e5c9657b": "0"
+    }
+   },
+   "parent_hash": "0x7aaaafad4b7aeb3bd532bce581b5ad7837a5405bab8b2e1cec763fc703b0ac15",
+   "kept_transactions": [
+    8
+   ],
+   "added_since_v077": {
+    "0xf17182f6f28ded63b77a2bb774c58ade44612be4": {
+     "0xc97bd8d9010cee56b36931525b383143e5c9657b": "0"
+    }
+   },
+   "chain_values": {
+    "0xf17182f6f28ded63b77a2bb774c58ade44612be4": {
+     "0xc97bd8d9010cee56b36931525b383143e5c9657b": "0"
+    }
+   },
+   "differs_on_full_block": {}
+  },
+  {
+   "file": "base-69216118-supply.pb",
+   "network": "base",
+   "block": 69216118,
+   "block_hash": "0x078448969503718e791d9a88716c0a5db807a8b0340690da938c5e7aaea5f0cb",
+   "source_block_sha256": "97c81b3c3472605107732f9cb69a86fbf7681bc4fdd7b8f7fd9da9a41c37735e",
+   "tx_sha256": "7067617c7c4d382c722932d376a4bb42f0e0f1fc7b5d0697d889dcce8670acd1",
+   "fixture_sha256": "d4f81d90c1ab4b0a2a854cc6bff7d36f20e91a39a69d0ae3b704e7c476f80be1",
+   "token": "0xdf2730830c77780a11248945c342c002db73a8be",
+   "holder": "0x44151e04d30d5c2573c34413bf53ff3361434f2c",
+   "archive_parent": "61342312",
+   "archive_close": "0",
+   "rows": {
+    "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+     "0x167ad13ed086b2b26f16114a999d5f12dd240dc0": "73347694075",
+     "0x44151e04d30d5c2573c34413bf53ff3361434f2c": "0",
+     "0xf17182f6f28ded63b77a2bb774c58ade44612be4": "259583210350"
+    },
+    "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf": {
+     "0x167ad13ed086b2b26f16114a999d5f12dd240dc0": "114138489",
+     "0x44151e04d30d5c2573c34413bf53ff3361434f2c": "0",
+     "0xdf2730830c77780a11248945c342c002db73a8be": "510701660"
+    },
+    "0xdf2730830c77780a11248945c342c002db73a8be": {
+     "0x44151e04d30d5c2573c34413bf53ff3361434f2c": "0"
+    }
+   },
+   "parent_hash": "0x2332da6738c0c862796e64c3162e0e501d02060a6edf7f4e0a99eb1eb5abcf9b",
+   "kept_transactions": [
+    4
+   ],
+   "added_since_v077": {
+    "0xdf2730830c77780a11248945c342c002db73a8be": {
+     "0x44151e04d30d5c2573c34413bf53ff3361434f2c": "0"
+    }
+   },
+   "chain_values": {
+    "0xdf2730830c77780a11248945c342c002db73a8be": {
+     "0x44151e04d30d5c2573c34413bf53ff3361434f2c": "0"
+    }
+   },
+   "differs_on_full_block": {}
+  },
+  {
+   "file": "bsc-139006283-consensus.pb",
+   "network": "bsc",
+   "block": 139006283,
+   "block_hash": "0xcb9358b1efa7f59eaf22fc03b59a8dae90c91bfbedf9ee1e90d1e8156941fafb",
+   "source_block_sha256": "09f0911709b17c7337de78b359b1c5ce5707f43e9939543d5120b2790a7916cb",
+   "tx_sha256": "8296f5b165aefeacfeb26afc83e2496568cca2343bea14cf487b7a77c0c6e8fc",
+   "fixture_sha256": "b63973363ca57c2c4c83d84a30bae8b78e961431dd9c6adec2997eaed1420a60",
+   "token": "0x76096218ea7e6e1a3c6a549c88e2928c633b5f63",
+   "holder": "0x885dd129279cba980349dd7eff4b418982bb38da",
+   "archive_parent": "8070267843232233248106",
+   "archive_close": "9985698351693531348690",
+   "rows": {
+    "0x3cbd513239d9e5538a4caed8ed53ef77009df473": {
+     "0x3cbd513239d9e5538a4caed8ed53ef77009df473": "87758733656103612793",
+     "0x885dd129279cba980349dd7eff4b418982bb38da": "9985698351693531348690",
+     "0xa25b52492b7177d115feec6dc09084b1c3952f93": "18459202937240608301489778"
+    },
+    "0x55d398326f99059ff775485246999027b3197955": {
+     "0x07964f135f276412b3182a3b2407b8dd45000000": "43333594176223431277279",
+     "0x10ee9a11a03fca6a6b3ca3950d774918b31a2e90": "62712231901759304",
+     "0x1e0d2191a75d2cd74aeb917459d3f9cd8a9a280c": "0",
+     "0x5c32b3093532014bdeec9ceda023ab78e204a1bd": "268128763809134472",
+     "0x5d2f31774f036feb0179919deeb0cd8b930e5993": "350845683778152781",
+     "0x62654e7a9c90b1785c1ff4155ce006982432386d": "357470527457381704",
+     "0x67fb741cb80c7a11ac7b96a38bb4c401b8441f4d": "8142251515120783977",
+     "0x76096218ea7e6e1a3c6a549c88e2928c633b5f63": "93009281328461445237",
+     "0x7994ae620eae32b66903380897330231ced37000": "448181367970956931",
+     "0x87ae5e10d1f946b3e287858ee0f9ba3aea17163d": "2121500255354448572",
+     "0x885dd129279cba980349dd7eff4b418982bb38da": "10377357660392763826",
+     "0x9a6c82306b3452b6ea733cd8b0779eac447ab9ab": "492472692093856500138",
+     "0xc4c9b12762a2b86c0e91dfcb866f23e752b4b9c7": "112838531208856033088",
+     "0xe720bedf08512a2d01f352bf9aa4b5e9d8885343": "735978322059684476",
+     "0xf4f527d27a616e6c114ae2bb8c17b5a788efab99": "12499022727828834392"
+    },
+    "0x76096218ea7e6e1a3c6a549c88e2928c633b5f63": {
+     "0x885dd129279cba980349dd7eff4b418982bb38da": "9985698351693531348690"
+    },
+    "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c": {
+     "0x1e0d2191a75d2cd74aeb917459d3f9cd8a9a280c": "0",
+     "0x9a6c82306b3452b6ea733cd8b0779eac447ab9ab": "3274430586095502666",
+     "0xa25b52492b7177d115feec6dc09084b1c3952f93": "835413691635100019706"
+    }
+   },
+   "parent_hash": "0x044d0f8bf31cf8e9aec62b2e053ced404553ce8dbf47247c9f262551200b6a1d",
+   "kept_transactions": [
+    40
+   ],
+   "added_since_v077": {
+    "0x76096218ea7e6e1a3c6a549c88e2928c633b5f63": {
+     "0x885dd129279cba980349dd7eff4b418982bb38da": "9985698351693531348690"
+    }
+   },
+   "chain_values": {
+    "0x76096218ea7e6e1a3c6a549c88e2928c633b5f63": {
+     "0x885dd129279cba980349dd7eff4b418982bb38da": "9985698351693531348690"
+    }
+   },
+   "differs_on_full_block": {}
+  },
+  {
+   "file": "eth-26617605-delegation.pb",
+   "network": "eth",
+   "block": 26617605,
+   "block_hash": "0x31c6d5ab80b653374952d4caadb4febd046317bcc634634c4a9053657b7b58e2",
+   "source_block_sha256": "189308b64f3dd132076f7ebd9908a1353b2e56d00ba9bc3b24f0fbc7f08fce6a",
+   "tx_sha256": "cd586b7a413b8a89f3f69a5f0606feb3634820b620066775827011cbc58b9edf",
+   "fixture_sha256": "96040e77c6cf4747606b68bf6da6562e836774e7b5b066a3e44556e23c2b645c",
+   "token": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+   "holder": "0x25f2226b597e8f9514b3f68f00f494cf4f286491",
+   "archive_parent": "553756091827429422487081",
+   "archive_close": "553755474303855409037081",
+   "rows": {
+    "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9": {
+     "0x8cd6437feaeb1a3a0cd65a16de2ad26bff1f5e43": "328850869989299910000"
+    }
+   },
+   "parent_hash": "0xedec558c374a0837b6095f586271e2cbae011bd8b179ba0aff46b9b7cf7ea47f",
+   "kept_transactions": [
+    263
+   ],
+   "added_since_v077": {},
+   "chain_values": {
+    "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9": {
+     "0x8cd6437feaeb1a3a0cd65a16de2ad26bff1f5e43": "328850869989299910000"
+    }
+   },
+   "differs_on_full_block": {},
+   "withheld": "Delegated transfer. The signed changes under both 104-bit and 112-bit masks agree, but the absolute values differ. No keyed sender balanceOf."
+  }
+ ]
+}
