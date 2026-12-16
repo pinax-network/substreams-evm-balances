@@ -1,0 +1,25 @@
+specVersion: v0.1.0
+package:
+  name: aave_governance_balances
+  version: v0.1.0
+  url: https://github.com/pinax-network/substreams-evm-balances
+  description: Ethereum AAVE governance token balances for independently reviewed Extended block windows.
+protobuf:
+  files: [balances.proto]
+  importPaths: [../../proto/v1]
+binaries:
+  default:
+    type: wasm/rust-v1
+    file: ../../target/wasm32-unknown-unknown/release/aave_governance_balances.wasm
+modules:
+  - name: map_events
+    kind: map
+    inputs:
+      - params: string
+      - source: sf.ethereum.type.v2.Block
+    output:
+      type: proto:evm.balances.v1.Events
+params:
+  # Enable only the reviewed mainnet windows supplied by the operator.
+  map_events: '{"chain_id":1,"windows":[]}'
+network: mainnet

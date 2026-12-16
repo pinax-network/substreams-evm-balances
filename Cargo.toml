@@ -6,6 +6,7 @@ members = [
   "erc20/balances",
   "native/balances",
   "aave/balance-state",
+  "aave/governance-balances",
   "compound-v2/balance-state",
   "compound-v3/balance-state",
   "lido/balance-state",
