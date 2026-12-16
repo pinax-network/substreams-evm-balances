@@ -2204,6 +2204,15 @@
    "note": "final complete segment below the 2026-11-05 head (ERC-20 v0.7.6)"
   },
   {
+   "chain": "arbone",
+   "range": [
+    533741000,
+    533742000
+   ],
+   "kind": "head",
+   "note": "last complete segment below the 2026-12-16 head (ERC-20 v0.7.8)"
+  },
+  {
    "chain": "base",
    "range": [
     0,
@@ -3185,6 +3194,42 @@
    "note": "final complete segment below the 2026-11-05 head (ERC-20 v0.7.6)"
   },
   {
+   "chain": "base",
+   "range": [
+    53555000,
+    53557000
+   ],
+   "kind": "event",
+   "note": "segment before and at Denim, 2026-11-05 18:00 UTC"
+  },
+  {
+   "chain": "base",
+   "range": [
+    69216000,
+    69217000
+   ],
+   "kind": "block",
+   "note": "segment of blocks 69216112–69216124 from the ERC-20 v0.7.7 and v0.7.8 transfer and omission replay"
+  },
+  {
+   "chain": "base",
+   "range": [
+    69648000,
+    69649000
+   ],
+   "kind": "block",
+   "note": "segment of blocks 69648112–69648126 from the ERC-20 v0.7.7 and v0.7.8 transfer and omission replay"
+  },
+  {
+   "chain": "base",
+   "range": [
+    71026000,
+    71027000
+   ],
+   "kind": "head",
+   "note": "last complete segment below the 2026-12-16 head (ERC-20 v0.7.8)"
+  },
+  {
    "chain": "bsc",
    "range": [
     0,
@@ -3750,6 +3795,42 @@
    ],
    "kind": "head",
    "note": "final complete segment below the 2026-11-05 head (ERC-20 v0.7.6)"
+  },
+  {
+   "chain": "bsc",
+   "range": [
+    138066000,
+    138068000
+   ],
+   "kind": "event",
+   "note": "segment before and at Jenner, 2026-12-08 02:30 UTC"
+  },
+  {
+   "chain": "bsc",
+   "range": [
+    138814000,
+    138815000
+   ],
+   "kind": "block",
+   "note": "segment of blocks 138814485–138814497 from the ERC-20 v0.7.7 and v0.7.8 transfer and omission replay"
+  },
+  {
+   "chain": "bsc",
+   "range": [
+    139006000,
+    139007000
+   ],
+   "kind": "block",
+   "note": "segment of blocks 139006281–139006295 from the ERC-20 v0.7.7 and v0.7.8 transfer and omission replay"
+  },
+  {
+   "chain": "bsc",
+   "range": [
+    139617000,
+    139618000
+   ],
+   "kind": "head",
+   "note": "last complete segment below the 2026-12-16 head (ERC-20 v0.7.8)"
   },
   {
    "chain": "eth",
@@ -4418,6 +4499,33 @@
    "note": "final complete segment below the 2026-11-05 head (ERC-20 v0.7.6)"
   },
   {
+   "chain": "eth",
+   "range": [
+    26610000,
+    26611000
+   ],
+   "kind": "block",
+   "note": "segment of blocks 26610415–26610421 from the ERC-20 v0.7.7 and v0.7.8 transfer and omission replay"
+  },
+  {
+   "chain": "eth",
+   "range": [
+    26617000,
+    26618000
+   ],
+   "kind": "block",
+   "note": "segment of blocks 26617601–26617609 from the ERC-20 v0.7.7 and v0.7.8 transfer and omission replay"
+  },
+  {
+   "chain": "eth",
+   "range": [
+    26639000,
+    26640000
+   ],
+   "kind": "head",
+   "note": "last complete segment below the 2026-12-16 head (ERC-20 v0.7.8)"
+  },
+  {
    "chain": "hyperevm",
    "range": [
     0,
@@ -5037,6 +5145,15 @@
    ],
    "kind": "head",
    "note": "final complete segment below the 2026-11-05 head (ERC-20 v0.7.6)"
+  },
+  {
+   "chain": "hyperevm",
+   "range": [
+    54023000,
+    54024000
+   ],
+   "kind": "head",
+   "note": "last complete segment below the 2026-12-16 head (ERC-20 v0.7.8)"
   },
   {
    "chain": "optimism",
@@ -5721,6 +5838,15 @@
    ],
    "kind": "head",
    "note": "final complete segment below the 2026-11-05 head (ERC-20 v0.7.6)"
+  },
+  {
+   "chain": "optimism",
+   "range": [
+    160897000,
+    160898000
+   ],
+   "kind": "head",
+   "note": "last complete segment below the 2026-12-16 head (ERC-20 v0.7.8)"
   },
   {
    "chain": "polygon",
@@ -7397,6 +7523,24 @@
    "note": "final complete segment below the 2026-11-05 head (ERC-20 v0.7.6)"
   },
   {
+   "chain": "polygon",
+   "range": [
+    99033000,
+    99035000
+   ],
+   "kind": "event",
+   "note": "segment before and at Salvador, block 99034200"
+  },
+  {
+   "chain": "polygon",
+   "range": [
+    99125000,
+    99126000
+   ],
+   "kind": "head",
+   "note": "last complete segment below the 2026-12-16 head (ERC-20 v0.7.8)"
+  },
+  {
    "chain": "unichain",
    "range": [
     0,
@@ -8034,6 +8178,33 @@
    ],
    "kind": "head",
    "note": "final complete segment below the 2026-11-05 head (ERC-20 v0.7.6)"
+  },
+  {
+   "chain": "unichain",
+   "range": [
+    66285000,
+    66286000
+   ],
+   "kind": "block",
+   "note": "segment of blocks 66285205–66285243 from the ERC-20 v0.7.7 and v0.7.8 transfer and omission replay"
+  },
+  {
+   "chain": "unichain",
+   "range": [
+    66371000,
+    66372000
+   ],
+   "kind": "block",
+   "note": "segment of blocks 66371605–66371645 from the ERC-20 v0.7.7 and v0.7.8 transfer and omission replay"
+  },
+  {
+   "chain": "unichain",
+   "range": [
+    66646000,
+    66647000
+   ],
+   "kind": "head",
+   "note": "last complete segment below the 2026-12-16 head (ERC-20 v0.7.8)"
   }
  ]
 }
