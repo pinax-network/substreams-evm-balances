@@ -113,6 +113,8 @@ fn only_persisted_effects_can_emit() {
     let config = parse(SAMPLE).unwrap();
     let mut b = single();
     b.transaction_traces[0].status = TransactionTraceStatus::Reverted.into();
+    assert!(project(&b, &config).is_err()); // A reverted transaction cannot persist receipt events.
+    b.transaction_traces[0].receipt.as_option_mut().unwrap().logs.clear();
     assert!(project(&b, &config).unwrap().balances.is_empty());
     let mut b = single();
     for c in &mut b.transaction_traces[0].calls {
@@ -292,4 +294,14 @@ fn dropping_the_last_debit_cannot_turn_an_intermediate_value_into_a_close() {
     assert!(project(&block, &config).is_ok());
     block.transaction_traces.pop();
     assert!(project(&block, &config).unwrap_err().to_string().contains("missing transaction traces"));
+}
+
+#[test]
+fn a_reverted_status_cannot_hide_the_final_debit_in_the_receipt() {
+    let original = Block::decode_from_slice(include_bytes!("fixtures/eth-26610419-delegation.pb").as_slice()).unwrap();
+    let mut block = common::as_short_block(original);
+    let config = parse(SAMPLE).unwrap();
+    assert!(project(&block, &config).is_ok());
+    block.transaction_traces.last_mut().unwrap().status = TransactionTraceStatus::Reverted.into();
+    assert!(project(&block, &config).unwrap_err().to_string().contains("failed transaction receipt"));
 }

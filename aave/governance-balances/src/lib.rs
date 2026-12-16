@@ -106,9 +106,13 @@ pub fn project(block: &eth::Block, config: &Config) -> Result<Events> {
     let mut ledger = layout::Ledger::default();
     let mut accounted = 0;
     let mut last = 0;
-    for tx in block.transaction_traces.iter().filter(|tx| !persist::is_failed(tx)) {
+    for tx in &block.transaction_traces {
         let receipt = tx.receipt.as_option().ok_or_else(|| anyhow::anyhow!("missing receipt"))?;
         let mut events = receipt.logs.iter().filter(|log| log.address == AAVE);
+        if persist::is_failed(tx) {
+            ensure!(events.next().is_none(), "AAVE event in failed transaction receipt");
+            continue;
+        }
         let mut calls = tx.calls.iter().peekable();
         while let Some(proxy) = calls.next() {
             if proxy.state_reverted || unrelated(proxy) {
