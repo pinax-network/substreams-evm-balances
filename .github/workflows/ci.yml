@@ -118,6 +118,24 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq wabt > /dev/null
           for w in dist/*.wasm; do wasm-validate "$w"; done
+      - name: Pack lending maps for offline replay
+        run: |
+          for family in aave compound-v2 compound-v3; do
+            make -C "$family/balance-state" pack
+          done
+          cp target/wasm32-unknown-unknown/release/{aave,compound_v2,compound_v3}_balance_state.wasm out/
+          cd out
+          for w in *.wasm; do wasm-validate "$w"; done
+          for p in *.spkg; do substreams info "$p" | grep -E '^(Name|Hash):'; done
+          sha256sum *.spkg *.wasm > SHA256SUMS
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lending-maps
+          path: |
+            out/*-balance-state-*.spkg
+            out/*_balance_state.wasm
+            out/SHA256SUMS
+          if-no-files-found: error
       - name: Committed packages match the source
         run: |
           hashes() { substreams info "$1" | awk '/^Name:/ {n = $2} /^Hash:/ {print n, $2}'; }

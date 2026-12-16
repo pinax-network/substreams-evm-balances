@@ -1,0 +1,223 @@
+{
+  "chain_id": 56,
+  "date": "2026-12-15",
+  "scope": "Read-only archive controls for three BSC transaction slices and their parents. The traces are Extended v5. Reader and tracer releases are unknown.",
+  "methods": "For each listed block ID, eth_getBlockByNumber supplied the timestamp. Pool slots keccak256(underlying,52) + 1 and + 3 supplied the stored liquidity index, rate and last update. getReserveNormalizedIncome supplied income. ATOKEN_REVISION, POOL and UNDERLYING_ASSET_ADDRESS matched the epoch. scaledBalanceOf and balanceOf returned scaled and amount in base units.",
+  "runtime_source": "EIP-1967 implementation slot and Keccak-256 of eth_getCode for proxy and implementation at the listed heights.",
+  "runtime": [
+    {
+      "proxy": "0x6807dc923806fe8fd134338eabca509979a7e0cb",
+      "implementation": "0x5e2b0fcc5b9734c7ec0a03401ee9e6805f783b6d",
+      "proxy_code_hash": "0xa2aac688c1cbeae86c0b468a926632c775c7a40f1b5dec59948f9f1562c53e9e",
+      "implementation_code_hash": "0x7266d9c5bf4d60b3c0dbccb254e6e9c06880db859bc3a5cd82b38e42212dd2cb",
+      "blocks": [
+        122288219,
+        122288220,
+        122288733,
+        122288734,
+        122288931,
+        122288932
+      ]
+    },
+    {
+      "proxy": "0xa9251ca9de909cb71783723713b21e4233fbf1b1",
+      "implementation": "0x7e199fc666368d95b9eaefa7d2d8081acab74134",
+      "proxy_code_hash": "0xb77c9461b60312343a5626629c0667c9fb5059f3e7187d85ea826b723d9ae9c9",
+      "implementation_code_hash": "0x4e14a89da74d0851a96459258d7a99712f20b89a90d8f2c2c12bdb2f3d2466cb",
+      "blocks": [
+        122288219,
+        122288220,
+        122288733,
+        122288734,
+        122288931,
+        122288932
+      ]
+    },
+    {
+      "proxy": "0x00901a076785e0906d1028c7d6372d247bec7d61",
+      "implementation": "0x7e199fc666368d95b9eaefa7d2d8081acab74134",
+      "proxy_code_hash": "0xb77c9461b60312343a5626629c0667c9fb5059f3e7187d85ea826b723d9ae9c9",
+      "implementation_code_hash": "0x4e14a89da74d0851a96459258d7a99712f20b89a90d8f2c2c12bdb2f3d2466cb",
+      "blocks": [
+        122288931,
+        122288932
+      ]
+    }
+  ],
+  "blocks": {
+    "122288219": {
+      "hash": "0x0a37dcef739ef0c5aa1176146afc595cb845f83c4b83eb4fbeaf6754dd6be9c7",
+      "timestamp": 1789591697,
+      "markets": [
+        {
+          "atoken": "0xa9251ca9de909cb71783723713b21e4233fbf1b1",
+          "underlying": "0x55d398326f99059ff775485246999027b3197955",
+          "revision": 5,
+          "liquidity_index": "1124514677823054194978648271",
+          "current_liquidity_rate": "28034908431682012299972417",
+          "last_update_timestamp": 1789591520,
+          "income": "1124514854765053371943230986",
+          "holders": [
+            {
+              "holder": "0xe88a4b3c49d4bf48d938cee1400e6806b2550386",
+              "scaled": "4915017801535918613",
+              "amount": "5527010529261815437"
+            }
+          ]
+        }
+      ]
+    },
+    "122288220": {
+      "hash": "0xa20c17c45150003f0af3eee8f352f04cc4f6d1073bc294f0151afbb2f392838b",
+      "timestamp": 1789591698,
+      "markets": [
+        {
+          "atoken": "0xa9251ca9de909cb71783723713b21e4233fbf1b1",
+          "underlying": "0x55d398326f99059ff775485246999027b3197955",
+          "revision": 5,
+          "liquidity_index": "1124514855764725683677494165",
+          "current_liquidity_rate": "28034916092215127902773292",
+          "last_update_timestamp": 1789591698,
+          "income": "1124514855764725683677494165",
+          "holders": [
+            {
+              "holder": "0xe88a4b3c49d4bf48d938cee1400e6806b2550386",
+              "scaled": "0",
+              "amount": "0"
+            }
+          ]
+        }
+      ]
+    },
+    "122288733": {
+      "hash": "0xd76ac265d945bec24222cae820102e7aabbc91151069b8810dcfe678f9e1565d",
+      "timestamp": 1789591929,
+      "markets": [
+        {
+          "atoken": "0xa9251ca9de909cb71783723713b21e4233fbf1b1",
+          "underlying": "0x55d398326f99059ff775485246999027b3197955",
+          "revision": 5,
+          "liquidity_index": "1124514957731538917391922460",
+          "current_liquidity_rate": "28035416077187211327497932",
+          "last_update_timestamp": 1789591800,
+          "income": "1124515086691634348902975804",
+          "holders": [
+            {
+              "holder": "0x696b456c1c79416cce302d09e935b3cb80d0cdc5",
+              "scaled": "11188775621800875963977379",
+              "amount": "12581946988322657051713092"
+            }
+          ]
+        }
+      ]
+    },
+    "122288734": {
+      "hash": "0xc26f2c17fab44273a080ec2ee73ed95c8e1a0603614f5ae4d926b90bb3df5a5f",
+      "timestamp": 1789591929,
+      "markets": [
+        {
+          "atoken": "0xa9251ca9de909cb71783723713b21e4233fbf1b1",
+          "underlying": "0x55d398326f99059ff775485246999027b3197955",
+          "revision": 5,
+          "liquidity_index": "1124515086691634348902975804",
+          "current_liquidity_rate": "28035604914884915624731350",
+          "last_update_timestamp": 1789591929,
+          "income": "1124515086691634348902975804",
+          "holders": [
+            {
+              "holder": "0x696b456c1c79416cce302d09e935b3cb80d0cdc5",
+              "scaled": "11188597767361778657139811",
+              "amount": "12581746988322657051713091"
+            }
+          ]
+        }
+      ]
+    },
+    "122288931": {
+      "hash": "0x42a951607287af578aed62c9b742a10da6acb3bdb8e7c85f20e52eb9ed0ecf27",
+      "timestamp": 1789592018,
+      "markets": [
+        {
+          "atoken": "0xa9251ca9de909cb71783723713b21e4233fbf1b1",
+          "underlying": "0x55d398326f99059ff775485246999027b3197955",
+          "revision": 5,
+          "liquidity_index": "1124515086691634348902975804",
+          "current_liquidity_rate": "28035604914884915624731350",
+          "last_update_timestamp": 1789591929,
+          "income": "1124515175664712783928523189",
+          "holders": [
+            {
+              "holder": "0xe5ec006540be4f7cbb2cbc7be79708a6d96f90dc",
+              "scaled": "27228238249923106445252",
+              "amount": "30618567118652933829401"
+            },
+            {
+              "holder": "0x696b456c1c79416cce302d09e935b3cb80d0cdc5",
+              "scaled": "11188597767361778657139811",
+              "amount": "12581747983806643785144346"
+            }
+          ]
+        },
+        {
+          "atoken": "0x00901a076785e0906d1028c7d6372d247bec7d61",
+          "underlying": "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+          "revision": 5,
+          "liquidity_index": "1124366161134373935820757143",
+          "current_liquidity_rate": "34985053082719390972448209",
+          "last_update_timestamp": 1789591264,
+          "income": "1124367101626237618641033796",
+          "holders": [
+            {
+              "holder": "0xe5ec006540be4f7cbb2cbc7be79708a6d96f90dc",
+              "scaled": "3288771638722128610456",
+              "amount": "3697786635340571609575"
+            }
+          ]
+        }
+      ]
+    },
+    "122288932": {
+      "hash": "0xcfca8947a7447cf545071e40dd0a2364c1f1fe0a8f81ec52a49e676e8fa8ede8",
+      "timestamp": 1789592018,
+      "markets": [
+        {
+          "atoken": "0xa9251ca9de909cb71783723713b21e4233fbf1b1",
+          "underlying": "0x55d398326f99059ff775485246999027b3197955",
+          "revision": 5,
+          "liquidity_index": "1124515175664712783928523189",
+          "current_liquidity_rate": "28015924093916359280074547",
+          "last_update_timestamp": 1789592018,
+          "income": "1124515175664712783928523189",
+          "holders": [
+            {
+              "holder": "0xe5ec006540be4f7cbb2cbc7be79708a6d96f90dc",
+              "scaled": "45954312872751152145397",
+              "amount": "51676322212652933829401"
+            },
+            {
+              "holder": "0x696b456c1c79416cce302d09e935b3cb80d0cdc5",
+              "scaled": "11188597767361778657139811",
+              "amount": "12581747983806643785144346"
+            }
+          ]
+        },
+        {
+          "atoken": "0x00901a076785e0906d1028c7d6372d247bec7d61",
+          "underlying": "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+          "revision": 5,
+          "liquidity_index": "1124367101626237618641033796",
+          "current_liquidity_rate": "35107500241072362351125066",
+          "last_update_timestamp": 1789592018,
+          "income": "1124367101626237618641033796",
+          "holders": [
+            {
+              "holder": "0xe5ec006540be4f7cbb2cbc7be79708a6d96f90dc",
+              "scaled": "76617606431862",
+              "amount": "86146316077332"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

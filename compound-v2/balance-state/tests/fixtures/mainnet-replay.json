@@ -1,0 +1,243 @@
+{
+  "source": "Ethereum mainnet Extended v5 blocks and same-height archive RPC reads, 2026-12-15. Hashes are SHA-256 of the original Firehose payloads, test fixture files and decoded eth_getCode bytes. All balances are integers in token base units.",
+  "cases": [
+    {
+      "market": "cETH",
+      "address": "0x4ddc2d193948926d02f9b1fe9e1daa0718270ed5",
+      "runtime": {
+        "market": {
+          "bytes": 19629,
+          "sha256": "5b883cd2234f79475a140807df82e9e3faee02b4bb35d032b0810705152ad78b"
+        },
+        "rateModel": {
+          "address": "0xf9583618169920c544ec89795a346f487cb5a227",
+          "bytes": 1950,
+          "sha256": "de5c21babdd065cd0988b76bae5607f5d86d8183d35d64eaf89dda18a4357e9e"
+        }
+      },
+      "model": {
+        "baseRatePerBlock": "7610350076",
+        "multiplierPerBlock": "85616438356",
+        "jumpMultiplierPerBlock": "18645357686453",
+        "kink": "800000000000000000",
+        "blocksPerYear": "2628000"
+      },
+      "file": "eth-26612388-tx111.pb",
+      "tx_index": 111,
+      "tx_hash": "0xc7e139684e9ef79262814e58baa3ac1c3c5628ce94b23ba989e3a80dc7227df3",
+      "fixture_sha256": "e931429da2d682067576ef9e4aacf4fc80e6400a0ba1a769a116126b596bc841",
+      "before": {
+        "number": 26612387,
+        "hash": "0x60d89371b2a3ec9668be4dd035eb6fa4bafc5b3d87bb6e0387e45b658fe3407f",
+        "parent": "0x1e43ccda300eca73997b8a0cb4861becf6cc6f7d15c03c80859510f9255f5be6",
+        "timestamp": 1797057251,
+        "transactions": 307,
+        "source_sha256": "9414024e7209b7252b1eb61733bdbaa8ad1b3e5edbf4a50258dff62fd80eabb1",
+        "fields": {
+          "exchangeRateStored": "201056113688650021552485587",
+          "exchangeRateCurrent": "201056113688650021552485587",
+          "getCash": "19867246519505997577846",
+          "totalBorrows": "145173026442433456994",
+          "totalReserves": "26575617800195163031",
+          "totalSupply": "99404308386751",
+          "accrualBlockNumber": "26610779",
+          "reserveFactorMantissa": "1000000000000000000",
+          "borrowRatePerBlock": "8232250132",
+          "borrowIndex": "1215232823730320424",
+          "interestRateModel": "0xf9583618169920c544ec89795a346f487cb5a227"
+        },
+        "holders": {
+          "0xfd47f985c5625c5128b610c675a9cb1555c60423": {
+            "balanceOf": "251899128",
+            "balanceOfUnderlying": "50645859717239803"
+          }
+        }
+      },
+      "active": {
+        "number": 26612388,
+        "hash": "0x0bd79a33e9cd501116480d3bba1a6bef41fccf0eb4de450f8c5532d4528bc179",
+        "parent": "0x60d89371b2a3ec9668be4dd035eb6fa4bafc5b3d87bb6e0387e45b658fe3407f",
+        "timestamp": 1797057263,
+        "transactions": 229,
+        "source_sha256": "2923df0148f83c4e90100c3f46de703b4087623b24efc58678e4297c2aa9a404",
+        "fields": {
+          "exchangeRateStored": "201056113688650021552494905",
+          "exchangeRateCurrent": "201056113688650021552494905",
+          "getCash": "19867195873646280338043",
+          "totalBorrows": "145174949359405201535",
+          "totalReserves": "26577540717166907572",
+          "totalSupply": "99404056487623",
+          "accrualBlockNumber": "26612388",
+          "reserveFactorMantissa": "1000000000000000000",
+          "borrowRatePerBlock": "8232259946",
+          "borrowIndex": "1215248920328143289",
+          "interestRateModel": "0xf9583618169920c544ec89795a346f487cb5a227"
+        },
+        "holders": {
+          "0xfd47f985c5625c5128b610c675a9cb1555c60423": {
+            "balanceOf": "0",
+            "balanceOfUnderlying": "0"
+          }
+        }
+      },
+      "idle": {
+        "number": 26612389,
+        "hash": "0xa9ae69166950e07c23e75385f62045ca2f231ad3dfa897a62173089de3faa746",
+        "parent": "0x0bd79a33e9cd501116480d3bba1a6bef41fccf0eb4de450f8c5532d4528bc179",
+        "timestamp": 1797057275,
+        "transactions": 269,
+        "source_sha256": "a7f6942d198d1485b3b1bdcc14ac8425ecc87a58d5bc1086041b8dd2617892aa",
+        "fields": {
+          "exchangeRateStored": "201056113688650021552494905",
+          "exchangeRateCurrent": "201056113688650021552494905",
+          "getCash": "19867195873646280338043",
+          "totalBorrows": "145174949359405201535",
+          "totalReserves": "26577540717166907572",
+          "totalSupply": "99404056487623",
+          "accrualBlockNumber": "26612388",
+          "reserveFactorMantissa": "1000000000000000000",
+          "borrowRatePerBlock": "8232259946",
+          "borrowIndex": "1215248920328143289",
+          "interestRateModel": "0xf9583618169920c544ec89795a346f487cb5a227"
+        },
+        "holders": {
+          "0xfd47f985c5625c5128b610c675a9cb1555c60423": {
+            "balanceOf": "0",
+            "balanceOfUnderlying": "0"
+          }
+        }
+      }
+    },
+    {
+      "market": "cUSDC",
+      "address": "0x39aa39c021dfbae8fac545936693ac917d5e7563",
+      "runtime": {
+        "market": {
+          "bytes": 18970,
+          "sha256": "7ce6fcd59ed85490bc9999655ab36111df0c10f4898d54059522882592ebabf2"
+        },
+        "underlying": {
+          "bytes": 2186,
+          "sha256": "c1bcd4dc4f30c4dcf6c9fe462abeaf2efefc065dcb4dec74996e471f1ce219b4"
+        },
+        "underlyingImplementation": {
+          "address": "0x43506849d7c04f9138d1a2050bbf3a0c054402dd",
+          "bytes": 23464,
+          "sha256": "21a831a7cff1a353b295490f43a66e48e55d1c76c60cd89b24138efd8e8b7c8a"
+        },
+        "rateModel": {
+          "address": "0xd8ec56013ea119e7181d231e5048f90fbbe753c0",
+          "bytes": 1950,
+          "sha256": "38e7c7d08978d5bc7c5ed051fe143be4f2c4672084b90a37b2c913c7863ca29b"
+        }
+      },
+      "model": {
+        "baseRatePerBlock": "0",
+        "multiplierPerBlock": "23782343987",
+        "jumpMultiplierPerBlock": "518455098934",
+        "kink": "800000000000000000",
+        "blocksPerYear": "2102400"
+      },
+      "file": "eth-26616603.pb",
+      "tx_index": 1,
+      "tx_hash": "0xec5646d4257e63cd56afd01e6ba95804fb7ad594fc36dc9e016b58a6d36f2e37",
+      "fixture_sha256": "6677c936df1b3072e8f5319b7afcc0da6534aae997b71a5c6413f0f060c575fd",
+      "before": {
+        "number": 26616602,
+        "hash": "0x2086d5a0c1d30130d73c512be0f30a2c92a9eef4081364ec0b3d20938fe40e51",
+        "parent": "0xd800b71a79b1e58a62318bd83f3f3402ace705b396cccb9470da11373f5e78ff",
+        "timestamp": 1797107951,
+        "transactions": 202,
+        "source_sha256": "c5d0d47a2ae94e3831aa294bcea6d7c8d438f5e4aa5ccc84eb92d04c44eb2f0c",
+        "fields": {
+          "exchangeRateStored": "253233129694556",
+          "exchangeRateCurrent": "253233129694556",
+          "getCash": "3748210457603",
+          "totalBorrows": "3820350073626",
+          "totalReserves": "205513837706",
+          "totalSupply": "29076158804355932",
+          "accrualBlockNumber": "26616392",
+          "reserveFactorMantissa": "1000000000000000000",
+          "borrowRatePerBlock": "12339576724",
+          "borrowIndex": "1706132010503121400",
+          "interestRateModel": "0xd8ec56013ea119e7181d231e5048f90fbbe753c0",
+          "underlying": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+        },
+        "holders": {
+          "0xd5e80a6adabdf891b695eeb24a24739a175befcd": {
+            "balanceOf": "61673319702487",
+            "balanceOfUnderlying": "15617727766"
+          },
+          "0x5105aae38d3d82dd66a8bb89b3ef097f3c0c8cf1": {
+            "balanceOf": "0",
+            "balanceOfUnderlying": "0"
+          }
+        }
+      },
+      "active": {
+        "number": 26616603,
+        "hash": "0x2ac5f4f3aee4b2387339655e60e90e097c24a9df663c84aa5b227cca69f79c3c",
+        "parent": "0x2086d5a0c1d30130d73c512be0f30a2c92a9eef4081364ec0b3d20938fe40e51",
+        "timestamp": 1797107963,
+        "transactions": 5,
+        "source_sha256": "6677c936df1b3072e8f5319b7afcc0da6534aae997b71a5c6413f0f060c575fd",
+        "fields": {
+          "exchangeRateStored": "253233129694573",
+          "exchangeRateCurrent": "253233129694573",
+          "getCash": "3741083514947",
+          "totalBorrows": "3820360020483",
+          "totalReserves": "205523784563",
+          "totalSupply": "29048015003957162",
+          "accrualBlockNumber": "26616603",
+          "reserveFactorMantissa": "1000000000000000000",
+          "borrowRatePerBlock": "12351564350",
+          "borrowIndex": "1706136452674905668",
+          "interestRateModel": "0xd8ec56013ea119e7181d231e5048f90fbbe753c0",
+          "underlying": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+        },
+        "holders": {
+          "0xd5e80a6adabdf891b695eeb24a24739a175befcd": {
+            "balanceOf": "33529519303717",
+            "balanceOfUnderlying": "8490785110"
+          },
+          "0x5105aae38d3d82dd66a8bb89b3ef097f3c0c8cf1": {
+            "balanceOf": "0",
+            "balanceOfUnderlying": "0"
+          }
+        }
+      },
+      "idle": {
+        "number": 26616604,
+        "hash": "0x713d03986434c5eac299efbbe482b1a44096570a86c4f6265ddc4952eaa65159",
+        "parent": "0x2ac5f4f3aee4b2387339655e60e90e097c24a9df663c84aa5b227cca69f79c3c",
+        "timestamp": 1797107975,
+        "transactions": 309,
+        "source_sha256": "07d3d2734a8fa971445db0ab6093af450b764e80bb39cbd46de36466e5ab7893",
+        "fields": {
+          "exchangeRateStored": "253233129694573",
+          "exchangeRateCurrent": "253233129694573",
+          "getCash": "3741083514947",
+          "totalBorrows": "3820360020483",
+          "totalReserves": "205523784563",
+          "totalSupply": "29048015003957162",
+          "accrualBlockNumber": "26616603",
+          "reserveFactorMantissa": "1000000000000000000",
+          "borrowRatePerBlock": "12351564350",
+          "borrowIndex": "1706136452674905668",
+          "interestRateModel": "0xd8ec56013ea119e7181d231e5048f90fbbe753c0",
+          "underlying": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+        },
+        "holders": {
+          "0xd5e80a6adabdf891b695eeb24a24739a175befcd": {
+            "balanceOf": "33529519303717",
+            "balanceOfUnderlying": "8490785110"
+          },
+          "0x5105aae38d3d82dd66a8bb89b3ef097f3c0c8cf1": {
+            "balanceOf": "0",
+            "balanceOfUnderlying": "0"
+          }
+        }
+      }
+    }
+  ]
+}

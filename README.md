@@ -68,7 +68,8 @@ state is in [docs/handoff.md](docs/handoff.md), and the plan in the
 - Protocol balance-state packages for Aave, Compound v2 and III, Lido and
   ERC-4626 vaults (`*/balance-state`). They emit the companion
   `evm.balance_state.v1` ([contract](docs/balance-state-contract.md)) and are
-  not part of the ClickHouse output.
+  not part of the ClickHouse output. See the [lending replay](docs/lending-replay.md)
+  for the markets, samples and remaining qualification work.
 - Shared crates: `proto/` (the protobuf types), `common/persist/` (which state
   changes of an Extended block persisted) and `common/epochs/`.
 

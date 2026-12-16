@@ -3,7 +3,8 @@
 //! (`compound-protocol-2019@f385d719.json`, solc 0.5.17: `ReentrancyGuard`'s
 //! `_guardCounter` at slot 0, `uint decimals`), cUSDC's rate model is the
 //! 2020 `LegacyJumpRateModelV2` (`compound-protocol-legacy-jump@4caf72a1.json`)
-//! and cETH's the 2019 `WhitePaperInterestRateModel`. Delegator markets of the
+//! and the original cETH fixture uses the 2019 `WhitePaperInterestRateModel`.
+//! The 2026 cETH capture uses a different jump model. Delegator markets of the
 //! current tree (such as cDAI) use `compound-v2@a3214f67.json` (solc 0.8.10).
 //! Host-only evidence check; not part of the map.
 #![cfg(not(target_arch = "wasm32"))]
@@ -15,8 +16,67 @@ use std::collections::{BTreeSet, HashSet};
 const CURRENT: &str = include_str!("../../../docs/evidence/storage-layouts/compound-v2@a3214f67.json");
 const LEGACY_2019: &str = include_str!("../../../docs/evidence/storage-layouts/compound-protocol-2019@f385d719.json");
 const LEGACY_JUMP: &str = include_str!("../../../docs/evidence/storage-layouts/compound-protocol-legacy-jump@4caf72a1.json");
+const CETH_JUMP: &str = include_str!("../../../docs/evidence/storage-layouts/compound-legacy-jump-ceth@f9583618.json");
+const CUSDC_JUMP: &str = include_str!("../../../docs/evidence/storage-layouts/compound-legacy-jump-cusdc@d8ec5601.json");
 const FIXTURE: &str = include_str!("fixtures/mainnet-ctoken-epochs.json");
 const FIAT_TOKEN: &str = include_str!("../../../docs/evidence/storage-layouts/fiat-token@v2.2.0.json");
+
+#[test]
+fn compiled_rate_models_match_observed_code_slots_and_constants() {
+    let cases: Value = serde_json::from_str(include_str!("fixtures/mainnet-replay.json")).unwrap();
+    for layout in [CETH_JUMP, CUSDC_JUMP] {
+        let evidence: Value = serde_json::from_str(layout).unwrap();
+        let case = cases["cases"].as_array().unwrap().iter().find(|c| c["market"] == evidence["market"]).unwrap();
+        assert_eq!(evidence["ctoken"], case["address"]);
+        assert_eq!(evidence["runtime_sha256"], case["runtime"]["rateModel"]["sha256"]);
+        assert_eq!(evidence["rate_model"], case["runtime"]["rateModel"]["address"]);
+        assert_eq!(evidence["blocks_per_year"], case["model"]["blocksPerYear"]);
+        let slots = slots_in(layout, "LegacyJumpRateModelV2");
+        assert_eq!(slots, slots_in(LEGACY_JUMP, "LegacyJumpRateModelV2"));
+        let blocks = evidence["archive_blocks"].as_array().unwrap();
+        assert_eq!(blocks.len(), 3);
+        for (block, point) in blocks.iter().zip(["before", "active", "idle"]) {
+            assert_eq!(block["hash"], case[point]["hash"]);
+            assert_eq!(block["number"], case[point]["number"]);
+            assert_eq!(block["rate_model"], case[point]["fields"]["interestRateModel"]);
+            for (name, slot) in &slots {
+                if name != "owner" {
+                    assert_eq!(block["slots"][*slot as usize], case["model"][name]);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn ceth_annualization_requires_the_exact_reviewed_model() {
+    let mut params: Value = serde_json::from_str(FIXTURE).unwrap();
+    let evidence: Value = serde_json::from_str(CETH_JUMP).unwrap();
+    let mut market = params["markets"][1].take();
+    let mut jump = params["markets"][0]["rate_model"].take();
+    jump["address"] = evidence["rate_model"].clone();
+    jump["model_id"] = "compound-v2/legacy-jump-rate-model-v2-2628000".into();
+    jump["source_pin"] = format!("sha256:{}", evidence["runtime_sha256"].as_str().unwrap()).into();
+    jump["constants"]["blocks_per_year"] = evidence["blocks_per_year"].clone();
+    market["rate_model"] = jump;
+    market["activation_block"] = evidence["archive_blocks"][0]["number"].clone();
+    params["markets"] = serde_json::json!([market]);
+    parse(&params.to_string()).unwrap();
+    for (path, replacement) in [
+        ("/chain_id", Value::from(56)),
+        ("/markets/0/ctoken", evidence["rate_model"].clone()),
+        ("/markets/0/slots/interest_rate_model", hex_word(42).into()),
+        ("/markets/0/rate_model/model_id", "unknown".into()),
+        ("/markets/0/rate_model/address", evidence["ctoken"].clone()),
+        ("/markets/0/rate_model/source_pin", "unverified".into()),
+        ("/markets/0/rate_model/slots/kink", hex_word(5).into()),
+        ("/markets/0/rate_model/constants/blocks_per_year", "2102400".into()),
+    ] {
+        let mut invalid = params.clone();
+        *invalid.pointer_mut(path).unwrap() = replacement;
+        assert!(parse(&invalid.to_string()).is_err(), "accepted a different {path}");
+    }
+}
 
 fn slots_in(layout: &str, contract: &str) -> Vec<(String, u64)> {
     let doc: Value = serde_json::from_str(layout).unwrap();

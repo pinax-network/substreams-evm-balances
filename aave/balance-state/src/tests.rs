@@ -1,6 +1,8 @@
 use super::*;
 use buffa::Message;
 
+mod archive;
+
 const EPOCHS: &str = include_str!("../tests/fixtures/bsc-aave-v3-epochs.json");
 const WITHDRAW: &[u8] = include_bytes!("../tests/fixtures/122288220-tx71-ausdt-withdraw.pb");
 const SUPPLY: &[u8] = include_bytes!("../tests/fixtures/122288734-tx81-ausdt-supply.pb");
