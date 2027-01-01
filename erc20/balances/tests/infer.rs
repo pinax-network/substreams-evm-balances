@@ -1918,6 +1918,35 @@ fn blocks_fail_only_on_incomplete_extended_data() {
     assert!(run(&block(vec![vec![c]])).unwrap().balances.is_empty());
 }
 
+/// Unichain block 68,044,249 holds a failed deposit (transaction 1) that the
+/// producer recorded without a status, calls, receipt or gas. It runs no code,
+/// so a block's other transactions are inferred as if it were absent; any
+/// other transaction without calls still fails the block. The captured block
+/// has no token log, so a synthetic block shows that rows are kept.
+#[test]
+fn a_deposit_recorded_without_a_root_call_does_not_fail_the_block() {
+    let block = eth::Block::decode_from_slice(include_bytes!("fixtures/v079/unichain-68044249-empty-deposit.pb").as_slice()).unwrap();
+    assert_eq!((block.number, block.ver), (68_044_249, 5));
+    assert!(run(&block).unwrap().balances.is_empty());
+    let mut with_rows = self::block(vec![vec![simple()]]);
+    let expected = rows(&with_rows);
+    assert!(!expected.is_empty());
+    with_rows.transaction_traces.push(block.transaction_traces[1].clone());
+    assert_eq!(rows(&with_rows), expected);
+
+    let refused = |change: fn(&mut eth::TransactionTrace)| {
+        let mut b = block.clone();
+        change(&mut b.transaction_traces[1]);
+        assert_eq!(run(&b).unwrap_err().to_string(), "incomplete transaction persistence data");
+    };
+    refused(|t| t.r#type = eth::transaction_trace::Type::TrxTypeDynamicFee.into());
+    refused(|t| t.status = eth::TransactionTraceStatus::Failed.into());
+    refused(|t| t.status = eth::TransactionTraceStatus::Succeeded.into());
+    refused(|t| t.receipt = buffa::MessageField::some(eth::TransactionReceipt::default()));
+    refused(|t| t.gas_used = 1);
+    refused(|t| t.calls.push(eth::Call::default()));
+}
+
 /// On captured BSC block 122260950, inferred rows equal the saved same-block
 /// RPC values wherever those exist: all 18 recorded ERC-20 `balanceOf` checks,
 /// and the reference rows of USDT, WBNB, USDC and BTCB (101 of 136 inferred).

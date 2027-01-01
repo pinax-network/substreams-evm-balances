@@ -116,6 +116,28 @@ fn amount(word: &[u8; 32]) -> String {
     BigInt::from_unsigned_bytes_be(word).to_string()
 }
 
+/// Deposits recorded without a status, calls, receipt or gas whose `mint` was
+/// read from the chain and is zero, so they move no native balance: Unichain
+/// block 68,044,249, transaction 1.
+const EMPTY_DEPOSITS_WITHOUT_MINT: [[u8; 32]; 1] = [[
+    0x15, 0x29, 0x0e, 0x38, 0x7d, 0xaf, 0x6f, 0x88, 0x59, 0x78, 0x7e, 0x60, 0x61, 0xda, 0x9f, 0x19, 0x10, 0xce, 0x3b, 0xd0, 0xe3, 0xea, 0x19, 0x91, 0x58, 0x84,
+    0xaf, 0x9d, 0x2a, 0x1d, 0x27, 0x91,
+]];
+
+/// An OP-stack deposit that fails validation before its execution never opens
+/// a root call, and the tracer then drops its status, receipt and records. The
+/// chain still keeps the deposit's `mint`, and the trace has no field for it,
+/// so a block with such a deposit is refused unless the deposit is one of
+/// [`EMPTY_DEPOSITS_WITHOUT_MINT`].
+fn is_known_empty_deposit(tx: &eth::TransactionTrace) -> bool {
+    tx.r#type.as_known() == Some(eth::transaction_trace::Type::TrxTypeOptimismDeposit)
+        && tx.status.to_i32() == 0
+        && tx.calls.is_empty()
+        && tx.receipt.as_option().is_none()
+        && tx.gas_used == 0
+        && EMPTY_DEPOSITS_WITHOUT_MINT.iter().any(|hash| tx.hash == hash)
+}
+
 pub fn validate_block(block: &eth::Block) -> Result<(), Error> {
     require(block.detail_level == eth::block::DetailLevel::DetaillevelExtended, "Extended blocks required")?;
     let header = block.header.as_option().ok_or_else(|| Error::msg("missing header"))?;
@@ -129,7 +151,7 @@ pub fn validate_block(block: &eth::Block) -> Result<(), Error> {
     }
     for tx in &block.transaction_traces {
         require(
-            (1..=3).contains(&tx.status.to_i32()) && !tx.calls.is_empty(),
+            (1..=3).contains(&tx.status.to_i32()) && !tx.calls.is_empty() || is_known_empty_deposit(tx),
             "incomplete transaction persistence data",
         )?;
     }
@@ -457,8 +479,9 @@ fn unapplicable_self_authorization(trx: &eth::TransactionTrace) -> Option<usize>
 /// sender in the root call, after the transaction's begin ordinal and before
 /// the execution's, as they do for a succeeded deposit. Base `Block.ver` 5
 /// records a succeeded deposit's mint the same way (block 50,024,356,
-/// `0x4c1fd85c…` from `0x977f82a6…`); no failed deposit of Base or Unichain
-/// `Block.ver` 5 is captured. In Base block 5,044,695 the failed deposit
+/// `0x4c1fd85c…` from `0x977f82a6…`); no failed deposit of Base
+/// `Block.ver` 5 is captured, and Unichain's only one has no root call
+/// ([`EMPTY_DEPOSITS_WITHOUT_MINT`]). In Base block 5,044,695 the failed deposit
 /// `0xe707514e…` (transaction 1) from and to `0x82c8c1fb…` sends more than
 /// the sender holds after the mint, so it fails outside the EVM: its root
 /// call holds only the credit of 2,966,081,819,000,000 wei, the deposit's

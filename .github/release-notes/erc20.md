@@ -2,11 +2,10 @@ ERC-20 balances from Firehose **Extended** blocks, inferred per block from `Tran
 
 ## This release
 
-v0.7.8 recovers complete indexed supply exits and dividend tracker mints where two holder mappings agree. The [inference rules](https://github.com/${REPO}/blob/${TAG}/erc20/balances/README.md#single-holder-proofs-since-v078) require supporting evidence for each closing amount. The module names, output schema and table names are unchanged. Native retains its own package version.
+v0.7.9 accepts an OP-stack deposit that the producer records without a status, calls, receipt or gas. v0.7.8 refuses the block, which stopped the Unichain live sink at block 68,044,249 on 2027-01-01. Such a deposit fails before its execution, so it runs no code and writes no token storage. Every block v0.7.8 accepts gives the same rows.
 
-- On 152 saved blocks across Ethereum, Base, BSC and Unichain, the offline replay preserved all 10,443 prior ERC-20 observations. Both Base zeros and the BSC mint matched archive balances at the sampled blocks, with the changes confirmed against their parents. Of the 39 sampled omissions left by v0.7.7, 36 remain, including the packed AAVE sender.
-- A fresh historical replay is required to populate past observations. Resuming a sink alone cannot repair earlier missing balances.
-- The saved sample cannot establish completeness. Transfers with ambiguous storage evidence, including unconfirmed packed fields and computed balances, can still be omitted.
+- A database written by v0.7.8 needs no replay. One written by v0.7.6 or earlier also gets the inference changes of v0.7.7 and v0.7.8, which only a fresh historical replay applies to past blocks.
+- The module hash differs from v0.7.8's, and the sinks run with `--on-module-hash-mistmatch=error`. To continue an existing database from its stored cursor, run the sink with `warn`.
 
 ## Included
 

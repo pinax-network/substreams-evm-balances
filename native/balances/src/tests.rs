@@ -37,6 +37,8 @@ const ARBITRUM_FAILED_RETRY: &str = include_str!("../tests/fixtures/arbitrum-520
 const ARBITRUM_FAILED_RETRY_VALUE: &str = include_str!("../tests/fixtures/arbitrum-314259052-failed-retry-value.json");
 const ARBITRUM_FAILED_RETRY_OUT_OF_GAS: &str = include_str!("../tests/fixtures/arbitrum-511131266-failed-retry-out-of-gas.json");
 
+const UNICHAIN_EMPTY_DEPOSIT: &[u8] = include_bytes!("../../../erc20/balances/tests/fixtures/v079/unichain-68044249-empty-deposit.pb");
+
 fn block() -> eth::Block {
     eth::Block {
         ver: 5,
@@ -7292,4 +7294,32 @@ fn a_block_over_the_default_element_budget_decodes() {
         Err(buffa::DecodeError::ElementMemoryLimitExceeded)
     ));
     assert_eq!(decode_block(&bytes).unwrap().transaction_traces.len(), count);
+}
+
+/// Unichain block 68,044,249 holds a failed deposit (transaction 1) that the
+/// producer recorded without a status, calls, receipt or gas. Its mint is zero
+/// on the chain, so the block's rows are those without it. The trace cannot
+/// show another such deposit's mint, so every other one still fails the block.
+#[test]
+fn only_the_known_deposit_without_a_root_call_is_accepted() {
+    let block = eth::Block::decode_from_slice(UNICHAIN_EMPTY_DEPOSIT).unwrap();
+    assert_eq!((block.number, block.ver), (68_044_249, 5));
+    let mut without = block.clone();
+    without.transaction_traces.remove(1);
+    let rows = changes(&block).unwrap();
+    assert!(!rows.is_empty());
+    assert_eq!(rows, changes(&without).unwrap());
+
+    let refused = |change: fn(&mut eth::TransactionTrace)| {
+        let mut b = block.clone();
+        change(&mut b.transaction_traces[1]);
+        assert_eq!(changes(&b).unwrap_err().to_string(), "incomplete transaction persistence data");
+    };
+    refused(|t| t.hash[31] ^= 1);
+    refused(|t| t.hash.clear());
+    refused(|t| t.r#type = eth::transaction_trace::Type::TrxTypeDynamicFee.into());
+    refused(|t| t.status = eth::TransactionTraceStatus::Failed.into());
+    refused(|t| t.receipt = buffa::MessageField::some(eth::TransactionReceipt::default()));
+    refused(|t| t.gas_used = 1);
+    refused(|t| t.calls.push(eth::Call::default()));
 }

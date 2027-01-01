@@ -176,7 +176,10 @@ a live step too.
   block, native takes the sender's own authorization with the transaction's
   nonce, which cannot apply and which the producer leaves unmarked, as
   discarded, outside the shared rules, which are unchanged; ERC-20 v0.7.4
-  takes the same correction in its own crate. The
+  takes the same correction in its own crate. An OP-stack deposit recorded
+  without a status, calls, receipt or gas runs no code, so ERC-20 v0.7.9
+  accepts it; its trace does not show its mint, so native v0.7.13 accepts only
+  a listed hash whose mint was read from the chain as zero. The
   versions, blocks and fixtures of each rule are in the
   [native README](native/balances/README.md#persistence-and-fail-closed-rules).
   Since v0.7.0 block 0 emits the genesis allocations when every balance

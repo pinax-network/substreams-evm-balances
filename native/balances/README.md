@@ -77,7 +77,7 @@ data is ambiguous, incomplete or in a shape no rule pins:
 | Block is not `DETAILLEVEL_EXTENDED` | `Extended blocks required` |
 | Missing header, non-32-byte hash/parent/state root, header number mismatch | `missing header` / `invalid block identity` / `header number mismatch` |
 | Block 0 with a balance change that is not a `GENESIS_BALANCE` from zero | `genesis block carries a balance change that is not a genesis allocation` |
-| Transaction without status 1–3 or without calls | `incomplete transaction persistence data` |
+| Transaction without status 1–3 or without calls, other than the one known deposit without a mint ([v0.7.13](#failed-transactions)) | `incomplete transaction persistence data` |
 | Failed/reverted transaction whose root call carries a reason other than the three gas reasons, a blob transaction's `REWARD_BLOB_FEE`, a failed deposit's `INCREASE_MINT` in its exact shape, or the reasons known to revert (`TRANSFER`, `TOUCH_ACCOUNT`, `SUICIDE_REFUND`, `SUICIDE_WITHDRAW`, `CALL_BALANCE_OVERRIDE`, `BURN`) | `failed transaction carries a balance-change reason without pinned persistence semantics` |
 | Failed SetCode transaction whose root call records `begin_ordinal` 0 and whose authorization records are not in the exact shape that gives the boundary (shared rules), also once the sender's own authorization with the transaction's nonce, which cannot apply, is taken as discarded (v0.7.9) | `failed SetCode transaction has no authorization/execution ordinal boundary` |
 | A transaction with the signature of a Polygon `Block.ver` 3 state-sync transaction, outside the recognized shape, whose depth-1 subtrees' records do not follow call order | `unrecognized Bor state-sync ordinal layout` |
@@ -751,7 +751,21 @@ mint) and
 [156,295,824](tests/fixtures/optimism-156295824-failed-deposit-mint.json)
 (`Block.ver` 5), and Unichain
 [744,856](tests/fixtures/unichain-744856-failed-deposit-mint-reverted-call.json).
-No failed deposit of Base or Unichain `Block.ver` 5 is captured.
+No failed deposit of Base `Block.ver` 5 is captured.
+
+**Failed deposit without a root call (v0.7.13, Unichain).** In Unichain block
+68,044,249 (`Block.ver` 5) the producer records the failed deposit
+`0x15290e38…` (transaction 1) without a status, calls, receipt or gas: it
+fails validation before its execution, so the tracer never opens a root call
+and drops its outcome. v0.7.12 refuses the block. The chain keeps a failed
+deposit's mint, but a trace without a root call does not show it, so accepting
+every such deposit could leave a stale balance. v0.7.13 accepts only this
+transaction, by hash and in this exact shape, because its `mint` on the chain
+is zero; any other still fails the block. The
+[captured block](../../erc20/balances/tests/fixtures/v079/unichain-68044249-empty-deposit.pb)
+is the fixture. In the same block the producer labels transaction 2's gas
+purchase `INCREASE_MINT`; the transaction succeeds, so its rows do not depend
+on the label.
 
 **Failed retry redeems (v0.7.8, Arbitrum One).** ArbOS settles a retryable
 redeem, an `ArbitrumRetryTx` (type 104), outside its EVM execution, and the
