@@ -32,7 +32,9 @@ the preserved historical package from the package built in this repository.
 ## Rules
 
 A block fails only when it is not a complete Extended block (detail level,
-producer version 3–5, block identity, transaction status and calls) or when the
+producer version 3–5, block identity, transaction status and calls; since
+v0.7.9 an OP-stack deposit recorded without a status, calls, receipt or gas is
+accepted, because it ran no code) or when the
 embedded [persistence rules](src/persist.rs) cannot resolve it. Since v0.7.4 a
 block they refuse is retried once, with each failed SetCode transaction's
 self-authorization that cannot apply marked discarded
@@ -594,7 +596,7 @@ make -C erc20/balances build schema   # release WASM and clickhouse/schema.sql
 Committed spkgs come from CI's "Package hashes" artifact, not from a local
 `make pack` (a macOS build has other module hashes than CI's Linux build).
 Since v0.7.0 the package is `evm_balances_erc20`, with `map_events` and
-`db_out`. Its latest committed spkg is `spkg/evm-balances-erc20-v0.7.8.spkg`
+`db_out`. Its latest committed spkg is `spkg/evm-balances-erc20-v0.7.9.spkg`
 (from CI's artifact), not live-qualified. v0.7.1
 decodes the block with a 1 GiB element budget instead of buffa's 32 MiB
 default, which BSC block 43,772,003 (29.9 MB encoded) failed; it gives the

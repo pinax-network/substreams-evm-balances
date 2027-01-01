@@ -26,6 +26,19 @@ fn hash(bytes: &[u8]) -> [u8; 32] {
     hasher.finalize(&mut result);
     result
 }
+/// An OP-stack deposit (type `0x7E`) that the producer recorded without a
+/// status, calls, receipt or gas. A deposit that fails validation before its
+/// execution never opens a root call, and the tracer then drops its outcome
+/// (Unichain block 68,044,249, `0x15290e38...`, which its RPC receipt reports
+/// as failed). Such a deposit runs no code, so it writes no token storage; it
+/// can only mint native balance and raise its sender's nonce.
+fn is_empty_deposit(tx: &eth::TransactionTrace) -> bool {
+    tx.r#type.as_known() == Some(eth::transaction_trace::Type::TrxTypeOptimismDeposit)
+        && tx.status.to_i32() == 0
+        && tx.calls.is_empty()
+        && tx.receipt.as_option().is_none()
+        && tx.gas_used == 0
+}
 fn validate_block(block: &eth::Block) -> Result<(), Error> {
     require(block.detail_level == eth::block::DetailLevel::DetaillevelExtended, "Extended blocks required")?;
     require((3..=5).contains(&block.ver), "unsupported Extended producer version")?;
@@ -37,7 +50,7 @@ fn validate_block(block: &eth::Block) -> Result<(), Error> {
     require(header.number == block.number, "header number mismatch")?;
     for tx in &block.transaction_traces {
         require(
-            (1..=3).contains(&tx.status.to_i32()) && !tx.calls.is_empty(),
+            (1..=3).contains(&tx.status.to_i32()) && !tx.calls.is_empty() || is_empty_deposit(tx),
             "incomplete transaction persistence data",
         )?;
     }
