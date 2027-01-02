@@ -1,5 +1,9 @@
 # ERC-20 balance quality
 
+The [December 13 per-block audit](evidence/balance-coverage-2026-12-13/README.md)
+found 59 ERC-20 updates missed by both the released map and Core in a
+targeted archive sample. The database comparison below uses earlier data.
+
 How the new ERC-20 databases compare with the RPC-era databases that the
 Token API serves today: `mainnet:evm-balances-erc20@v0.7.4` against
 `mainnet:evm-balances@v0.3.3` at block 26,214,999 (2026-10-17 21:35 UTC), and

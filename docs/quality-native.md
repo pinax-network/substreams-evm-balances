@@ -1,5 +1,9 @@
 # Native balance quality
 
+The [December 13 per-block audit](evidence/balance-coverage-2026-12-13/README.md)
+reconciled 8,746 native observations with the captured balance changes
+on four networks. The database comparison below uses earlier data.
+
 Where the new native databases and the RPC-era databases disagree, the new
 database is right for nearly every difference. It has four real gaps,
 described [below](#gaps-in-the-new-databases).
